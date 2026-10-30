@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- xTerm Variant 3: Digital CRT Scanline Matrix (阴极射线点阵) -->
+  
+  <!-- Subtle Retro CRT Monitor Curved Screen Perimeter -->
+  <path d="M 16 22 Q 50 18, 84 22 Q 88 50, 84 78 Q 50 82, 16 78 Q 12 50, 16 22 Z" 
+        stroke="currentColor" 
+        stroke-width="2" 
+        opacity="0.25"/>
+
+  <!-- Top Terminal Command Prompt Header -->
+  <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5">
+    <path d="M 22 28 L 26 31 L 22 34"/>
+    <line x1="29" y1="34" x2="35" y2="34"/>
+  </g>
+
+  <!-- Digital Hardware Dot-Matrix Raster forming the 'X' -->
+  <g fill="currentColor">
+    <!-- Row 1: Outer Wings (y=30) -->
+    <rect x="25" y="27.5" width="10" height="5" rx="2.5"/>
+    <rect x="65" y="27.5" width="10" height="5" rx="2.5"/>
+
+    <!-- Row 2: Converging (y=37) -->
+    <rect x="32" y="34.5" width="10" height="5" rx="2.5"/>
+    <rect x="58" y="34.5" width="10" height="5" rx="2.5"/>
+
+    <!-- Row 3: Inner Neck (y=44) -->
+    <rect x="39" y="41.5" width="10" height="5" rx="2.5"/>
+    <rect x="51" y="41.5" width="10" height="5" rx="2.5"/>
+
+    <!-- Row 4: Central Fusion Core (y=50) -->
+    <rect x="42" y="47.5" width="16" height="6.5" rx="3.25"/>
+
+    <!-- Row 5: Lower Neck (y=56) -->
+    <rect x="39" y="53.5" width="10" height="5" rx="2.5"/>
+    <rect x="51" y="53.5" width="10" height="5" rx="2.5"/>
+
+    <!-- Row 6: Diverging (y=63) -->
+    <rect x="32" y="60.5" width="10" height="5" rx="2.5"/>
+    <rect x="58" y="60.5" width="10" height="5" rx="2.5"/>
+
+    <!-- Row 7: Base Terminals (y=70) -->
+    <rect x="25" y="67.5" width="10" height="5" rx="2.5"/>
+    <rect x="65" y="67.5" width="10" height="5" rx="2.5"/>
+  </g>
+
+  <!-- Subtle CRT Scanline Echo Accents (Phosphor Glow Ticks) -->
+  <g stroke="currentColor" stroke-width="1" opacity="0.2" stroke-linecap="round">
+    <line x1="20" y1="50" x2="36" y2="50"/>
+    <line x1="64" y1="50" x2="80" y2="50"/>
+  </g>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- xTerm Variant 1: The Prompt Cross (提示符核心交错) -->
+  <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Primary Prompt '>' where the apex at (48,50) branches into the full X -->
+    <!-- Upper-Left arm down to apex -->
+    <path d="M 24 24 L 48 50" stroke-width="6.5"/>
+    
+    <!-- Lower-Left arm from apex (completing the '>' prompt) -->
+    <path d="M 48 50 L 24 76" stroke-width="6.5"/>
+    
+    <!-- Extended Lower-Right arm from apex (completing the main '\' stroke of X) -->
+    <path d="M 48 50 L 76 78" stroke-width="6.5"/>
+
+    <!-- Counter stroke: Top-Right arm pointing into the nexus with negative space gap -->
+    <path d="M 76 24 L 58 42" stroke-width="6.5"/>
+  </g>
+
+  <!-- High-Tech Accent: Terminal Prompt Cursor embedded in the right quadrant -->
+  <rect x="56" y="47" width="18" height="6" rx="3" fill="currentColor"/>
+
+  <!-- Minimalist Origin Point Dot in the center nexus -->
+  <circle cx="48" cy="50" r="3.2" fill="currentColor"/>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900" fill="none">
+  <!-- xTerm Showcase 4: SWISS FLAT (瑞士极简扁平) -->
+  <defs>
+    <!-- Architectural Subtle Paper Texture -->
+    <filter id="paper-grain">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.025 0"/>
+    </filter>
+  </defs>
+
+  <!-- Crisp Swiss Neutral Gallery Canvas -->
+  <rect width="1600" height="900" fill="#F3F4F6"/>
+  <rect width="1600" height="900" filter="url(#paper-grain)"/>
+
+  <!-- Centered Logo (Absolute Pure Black Monochrome) -->
+  <g transform="translate(680, 310) scale(2.4)" stroke="#0E1117" fill="none">
+    <path d="M 24 24 L 48 50 L 24 76" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 48 50 L 76 78" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 76 24 L 58 42" stroke-width="5" stroke-linecap="round"/>
+    <rect x="56" y="47" width="18" height="6" rx="3" fill="#0E1117" stroke="none"/>
+    <circle cx="48" cy="50" r="3" fill="#0E1117" stroke="none"/>
+  </g>
+
+  <!-- Swiss International Typographic Grid -->
+  <g fill="#0E1117" opacity="0.45" font-family="'JetBrains Mono', -apple-system, Helvetica, sans-serif" font-size="11" letter-spacing="3.5">
+    <!-- Top Row -->
+    <text x="80" y="80">XTERM.APP</text>
+    <text x="800" y="80" text-anchor="middle">INTERNATIONAL TYPOGRAPHIC STYLE</text>
+    <text x="1520" y="80" text-anchor="end">SYS // 2026</text>
+
+    <!-- Midpoint Grid Rulers -->
+    <line x1="80" y1="95" x2="1520" y2="95" stroke="#0E1117" stroke-width="1" opacity="0.15"/>
+    <line x1="80" y1="805" x2="1520" y2="805" stroke="#0E1117" stroke-width="1" opacity="0.15"/>
+
+    <!-- Bottom Row -->
+    <text x="80" y="835">OBJECTIVE // RATIONAL // CLARITY</text>
+    <text x="800" y="835" text-anchor="middle" letter-spacing="4">TERMINAL FOR THE MODERN WORKSTATION</text>
+    <text x="1520" y="835" text-anchor="end">SWIFT 6 STRICT CONCURRENCY</text>
+  </g>
+
+  <!-- Subtle Corner Index Marks -->
+  <g stroke="#0E1117" stroke-width="1.2" opacity="0.2">
+    <path d="M 70 80 L 80 80 L 80 70"/>
+    <path d="M 1530 80 L 1520 80 L 1520 70"/>
+    <path d="M 70 825 L 80 825 L 80 835"/>
+    <path d="M 1530 825 L 1520 825 L 1520 835"/>
+  </g>
+</svg>

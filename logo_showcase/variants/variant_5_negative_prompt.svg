@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <!-- xTerm Variant 5: Prompt Inset Monolith (负空间终端雕刻) -->
+  <defs>
+    <mask id="v5-monolith-mask">
+      <!-- White base reveals everything -->
+      <rect width="100" height="100" fill="white"/>
+      
+      <!-- Black subtractions carve transparent negative space -->
+      <!-- Negative Space Cutout 1: Terminal Prompt '>' inside the left nexus -->
+      <path d="M 32 38 L 45 50 L 32 62" 
+            stroke="black" 
+            stroke-width="5" 
+            stroke-linecap="round" 
+            stroke-linejoin="round"/>
+
+      <!-- Negative Space Cutout 2: Terminal Cursor Block '_' inside the right nexus -->
+      <rect x="55" y="47" width="13" height="6" rx="2.5" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Heavyweight Solid Monospace 'X' with Masked Negative Terminal Elements -->
+  <g mask="url(#v5-monolith-mask)" fill="currentColor">
+    <!-- Bar 1: Top-Left to Bottom-Right -->
+    <rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(45, 50, 50)"/>
+    <!-- Bar 2: Top-Right to Bottom-Left -->
+    <rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(-45, 50, 50)"/>
+  </g>
+
+  <!-- Precision Technical Corner Brackets / Terminal Window Framing -->
+  <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.35">
+    <!-- Top-Left Bracket -->
+    <path d="M 18 26 L 18 18 L 26 18"/>
+    <!-- Top-Right Bracket -->
+    <path d="M 74 18 L 82 18 L 82 26"/>
+    <!-- Bottom-Left Bracket -->
+    <path d="M 18 74 L 18 82 L 26 82"/>
+    <!-- Bottom-Right Bracket -->
+    <path d="M 74 82 L 82 82 L 82 74"/>
+  </g>
+</svg>

@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>xTerm — 终端图标与品牌视觉设计提案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0B0D11;
+      --card-bg: #14171F;
+      --card-border: #222736;
+      --text: #F0F4F8;
+      --text-muted: #8E9BAE;
+      --accent-cyan: #00F2FE;
+      --accent-green: #00FF88;
+      --accent-blue: #4FACFE;
+      --code-bg: #090B0E;
+    }
+
+    [data-theme="light"] {
+      --bg: #F4F6F9;
+      --card-bg: #FFFFFF;
+      --card-border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --accent-cyan: #0284C7;
+      --accent-green: #10B981;
+      --accent-blue: #2563EB;
+      --code-bg: #F1F5F9;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      line-height: 1.6;
+      padding: 40px 24px 100px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 56px;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: rgba(0, 242, 254, 0.1);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      color: var(--accent-cyan);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--text) 30%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 720px;
+      margin: 0 auto 28px;
+      font-weight: 400;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--card-border);
+      background: var(--card-bg);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    .btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 64px 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-title::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 24px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+    }
+
+    /* Grid for 6 Variants */
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 28px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .card:hover {
+      border-color: rgba(0, 242, 254, 0.4);
+      transform: translateY(-2px);
+    }
+
+    .card-canvas {
+      height: 220px;
+      background: var(--code-bg);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      position: relative;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .card-canvas svg {
+      width: 110px;
+      height: 110px;
+      color: var(--text);
+      filter: drop-shadow(0 4px 12px rgba(0,0,0,0.25));
+    }
+
+    .variant-num {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    .card-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+    }
+
+    .card-category {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--accent-cyan);
+      font-weight: 500;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 20px;
+      flex-grow: 1;
+    }
+
+    .features-list {
+      list-style: none;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .features-list li {
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .features-list li::before {
+      content: '›';
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 10px;
+      border-top: 1px solid var(--card-border);
+      padding-top: 18px;
+    }
+
+    .action-btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      text-align: center;
+      background: var(--code-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .action-btn:hover {
+      border-color: var(--accent-cyan);
+      color: var(--accent-cyan);
+    }
+
+    /* macOS Hero Section */
+    .hero-macos {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 40px;
+      margin-top: 48px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .hero-macos {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-img-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    .hero-img-wrap img {
+      width: 100%;
+      max-width: 380px;
+      height: auto;
+      filter: drop-shadow(0 24px 48px rgba(0,0,0,0.5));
+      border-radius: 80px;
+    }
+
+    .hero-info h3 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .hero-info p {
+      font-size: 15px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 24px;
+    }
+
+    .dock-sim {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 20px;
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,0.1);
+      width: fit-content;
+      margin-top: 20px;
+    }
+
+    .dock-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
+    }
+
+    .dock-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      margin: 4px auto 0;
+      opacity: 0.8;
+    }
+
+    /* Showcase Wall */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 800px) {
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .showcase-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+
+    .showcase-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-bottom: 1px solid var(--card-border);
+    }
+
+    .showcase-meta {
+      padding: 20px 24px;
+    }
+
+    .showcase-meta h4 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .showcase-meta p {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Scale Preview */
+    .scale-preview {
+      display: flex;
+      align-items: flex-end;
+      gap: 24px;
+      padding: 24px;
+      background: var(--code-bg);
+      border-radius: 12px;
+      margin-top: 16px;
+      border: 1px solid var(--card-border);
+    }
+
+    .scale-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scale-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="badge">
+      <span>●</span> XTERM BRAND IDENTITY SYSTEM // 2026
+    </div>
+    <h1>xTerm 品牌图标设计提案</h1>
+    <p class="subtitle">
+      以「现代终端底色」为根基，深度交融「X」视觉符号与硬核极简美学，为高性能 macOS 原生终端打造的 6 款设计方案与生产级应用图标。
+    </p>
+
+    <div class="toolbar">
+      <button class="btn" onclick="toggleTheme()">
+        <span id="theme-icon">◐</span>
+        <span id="theme-text">切换深浅背景</span>
+      </button>
+      <a class="btn" href="variants/app_icon_macos.svg" download="xTerm-AppIcon.svg">
+        <span>↓</span>
+        <span>下载 macOS 主图标 (SVG)</span>
+      </a>
+      <a class="btn" href="png/app_icon_macos.png" download="xTerm-AppIcon.png">
+        <span>↓</span>
+        <span>下载 1024px Retina PNG</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- 6 Logo Variants Section -->
+  <div class="section-title">6 组核心图标探索方向 (Vector Logo Explorations)</div>
+
+  <div class="variants-grid">
+
+    <!-- Variant 1 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">01 / GEOMETRIC</span>
+        <!-- SVG Variant 1 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <path d="M 24 24 L 48 50 L 24 76" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 48 50 L 76 78" stroke-width="6.5" stroke-linecap="round"/>
+          <path d="M 76 24 L 58 42" stroke-width="6.5" stroke-linecap="round"/>
+          <rect x="56" y="47" width="18" height="6" rx="3" fill="currentColor"/>
+          <circle cx="48" cy="50" r="3.2" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>提示符核心交错</span>
+        <span class="card-category">THE PROMPT CROSS</span>
+      </div>
+      <p class="card-desc">
+        将经典 CLI 命令行提示符 <code>❯</code> 与反向倾斜斜线深度融合，提示符的顶点自然分化出 X 的主对角线，并在右象限嵌入经典终端闪烁光标 <code>_</code>。
+      </p>
+      <ul class="features-list">
+        <li><strong>终端意向</strong>：提示符 <code>❯</code> + 终端光标块 <code>█</code></li>
+        <li><strong>X 符号融合</strong>：由 CLI 指令动作天然汇聚成的几何 X</li>
+        <li><strong>微观细节</strong>：对角线采用负空间交叉断离，呈现维度层次</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v1')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_1_chevron_cross.svg" download="xTerm-v1.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_1.png" download="xTerm-v1.png">下载 PNG</a>
+      </div>
+    </div>
+
+    <!-- Variant 2 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">02 / ARCHITECTURAL</span>
+        <!-- SVG Variant 2 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <rect x="12" y="12" width="76" height="76" rx="18" stroke="currentColor" stroke-width="3"/>
+          <line x1="12" y1="26" x2="88" y2="26" stroke="currentColor" stroke-width="1.5" opacity="0.3"/>
+          <circle cx="21" cy="19" r="2.2" fill="currentColor"/>
+          <circle cx="27" cy="19" r="2.2" fill="currentColor" opacity="0.5"/>
+          <circle cx="33" cy="19" r="2.2" fill="currentColor" opacity="0.25"/>
+          <line x1="22" y1="36" x2="78" y2="78" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="78" y1="36" x2="57" y2="52" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="43" y1="62" x2="22" y2="78" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 28 54 L 34 57 L 28 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="66" y="55" width="6" height="4" rx="1" fill="currentColor"/>
+          <circle cx="50" cy="57" r="3" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>无界分屏象限</span>
+        <span class="card-category">SPLIT MATRIX</span>
+      </div>
+      <p class="card-desc">
+        向 xTerm 核心招牌功能「无限二叉树分屏 (Binary Tree Split Panes)」致敬。终端窗口内部被交叉分屏导轨对角切分，四块浮动终端面板自然勾勒出 X 架构。
+      </p>
+      <ul class="features-list">
+        <li><strong>终端意向</strong>：macOS 红黄绿红绿灯 + 终端窗口外壳</li>
+        <li><strong>功能映射</strong>：<code>Cmd+D</code> 动态分屏裁切与四象限活跃会话</li>
+        <li><strong>秩序美感</strong>：严谨的系统级工程架构美学</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v2')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_2_split_matrix.svg" download="xTerm-v2.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_2.png" download="xTerm-v2.png">下载 PNG</a>
+      </div>
+    </div>
+
+    <!-- Variant 3 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">03 / HARDWARE CRT</span>
+        <!-- SVG Variant 3 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <path d="M 16 22 Q 50 18, 84 22 Q 88 50, 84 78 Q 50 82, 16 78 Q 12 50, 16 22 Z" stroke="currentColor" stroke-width="2" opacity="0.25"/>
+          <path d="M 22 28 L 26 31 L 22 34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <line x1="29" y1="34" x2="35" y2="34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+          <g fill="currentColor">
+            <rect x="25" y="27.5" width="10" height="5" rx="2.5"/>
+            <rect x="65" y="27.5" width="10" height="5" rx="2.5"/>
+            <rect x="32" y="34.5" width="10" height="5" rx="2.5"/>
+            <rect x="58" y="34.5" width="10" height="5" rx="2.5"/>
+            <rect x="39" y="41.5" width="10" height="5" rx="2.5"/>
+            <rect x="51" y="41.5" width="10" height="5" rx="2.5"/>
+            <rect x="42" y="47.5" width="16" height="6.5" rx="3.25"/>
+            <rect x="39" y="53.5" width="10" height="5" rx="2.5"/>
+            <rect x="51" y="53.5" width="10" height="5" rx="2.5"/>
+            <rect x="32" y="60.5" width="10" height="5" rx="2.5"/>
+            <rect x="58" y="60.5" width="10" height="5" rx="2.5"/>
+            <rect x="25" y="67.5" width="10" height="5" rx="2.5"/>
+            <rect x="65" y="67.5" width="10" height="5" rx="2.5"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>阴极射线点阵</span>
+        <span class="card-category">CRT SCANLINE</span>
+      </div>
+      <p class="card-desc">
+        溯源 DEC VT100 / 绿色阴极射线管 (CRT) 荧光屏光栅化质感。微曲率显示器轮廓内，由 7 组横向扫描光栅胶囊点阵交汇聚合成 X。
+      </p>
+      <ul class="features-list">
+        <li><strong>终端意向</strong>：微曲面物理 CRT 屏幕 + 顶部命令提示点</li>
+        <li><strong>复古未来</strong>：数字硬件电子显像管扫描线，极客硬核</li>
+        <li><strong>辨识度</strong>：点阵与光栅结构，放大缩小皆具呼吸感</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v3')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_3_scanline_crt.svg" download="xTerm-v3.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_3.png" download="xTerm-v3.png">下载 PNG</a>
+      </div>
+    </div>
+
+    <!-- Variant 4 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">04 / DIMENSIONAL</span>
+        <!-- SVG Variant 4 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <polygon points="24,24 35,24 76,65 76,76 65,76 24,35" fill="currentColor" opacity="0.95"/>
+          <polygon points="76,24 65,24 49,40 57,48" fill="currentColor" opacity="0.6"/>
+          <polygon points="43,52 51,60 35,76 24,76" fill="currentColor" opacity="0.6"/>
+          <line x1="24" y1="24" x2="76" y2="76" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+          <path d="M 17 25 L 21 29.5 L 17 34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="64" y="80" width="16" height="4.5" rx="2.25" fill="currentColor"/>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>维度折叠指令流</span>
+        <span class="card-category">ORIGAMI RIBBON</span>
+      </div>
+      <p class="card-desc">
+        将 Unix 经典管道流 <code>cat | grep | xterm</code> 具象化为空间穿插的莫比乌斯折纸彩带。高光面与阴影面交叉穿透，形成现代科技公司级的品牌超级符号。
+      </p>
+      <ul class="features-list">
+        <li><strong>终端意向</strong>：输入管道符进入、流经交叉点、光标块输出</li>
+        <li><strong>设计感</strong>：3D 轴测透视与多层次不透明度切面</li>
+        <li><strong>品牌气场</strong>：Linear / Raycast / Vercel 级别的精致几何</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v4')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_4_origami_ribbon.svg" download="xTerm-v4.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_4.png" download="xTerm-v4.png">下载 PNG</a>
+      </div>
+    </div>
+
+    <!-- Variant 5 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">05 / NEGATIVE SPACE</span>
+        <!-- SVG Variant 5 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <defs>
+            <mask id="demo-v5-mask">
+              <rect width="100" height="100" fill="white"/>
+              <path d="M 32 38 L 45 50 L 32 62" stroke="black" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="55" y="47" width="13" height="6" rx="2.5" fill="black"/>
+            </mask>
+          </defs>
+          <g mask="url(#demo-v5-mask)" fill="currentColor">
+            <rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(45, 50, 50)"/>
+            <rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(-45, 50, 50)"/>
+          </g>
+          <g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.35">
+            <path d="M 18 26 L 18 18 L 26 18"/>
+            <path d="M 74 18 L 82 18 L 82 26"/>
+            <path d="M 18 74 L 18 82 L 26 82"/>
+            <path d="M 74 82 L 82 82 L 82 74"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>负空间终端雕刻</span>
+        <span class="card-category">PROMPT MONOLITH</span>
+      </div>
+      <p class="card-desc">
+        追求极致的「结构稳定性 (Structural Stability)」。实心厚重的等宽 X 字符实体中，以负空间镂空手法雕刻出 CLI 提示符 <code>&gt;</code> 与闪烁输入槽。
+      </p>
+      <ul class="features-list">
+        <li><strong>负空间手法</strong>：如 FedEx 箭头般精巧，近看有终端巧思</li>
+        <li><strong>小尺寸清晰</strong>：在 16x16 甚至 Dock 最小尺寸下依然极其醒目</li>
+        <li><strong>技术对标</strong>：精密倒角四角标尺框定终端坐标系</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v5')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_5_negative_prompt.svg" download="xTerm-v5.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_5.png" download="xTerm-v5.png">下载 PNG</a>
+      </div>
+    </div>
+
+    <!-- Variant 6 -->
+    <div class="card">
+      <div class="card-canvas">
+        <span class="variant-num">06 / TRANSLUCENT GLASS</span>
+        <!-- SVG Variant 6 -->
+        <svg viewBox="0 0 100 100" fill="none">
+          <circle cx="50" cy="50" r="14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.3"/>
+          <circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="1" opacity="0.15"/>
+          <g stroke="currentColor" stroke-linecap="round">
+            <line x1="25" y1="25" x2="40" y2="40" stroke-width="5"/>
+            <line x1="60" y1="60" x2="75" y2="75" stroke-width="5"/>
+            <line x1="75" y1="25" x2="60" y2="40" stroke-width="5"/>
+            <line x1="40" y1="60" x2="25" y2="75" stroke-width="5"/>
+          </g>
+          <path d="M 28 44 L 35 50 L 28 56" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="50" cy="50" r="4" fill="currentColor"/>
+          <rect x="58" y="48" width="14" height="4.5" rx="2.25" fill="currentColor"/>
+          <circle cx="50" cy="14" r="1.5" fill="currentColor" opacity="0.4"/>
+          <circle cx="86" cy="50" r="1.5" fill="currentColor" opacity="0.4"/>
+          <circle cx="50" cy="86" r="1.5" fill="currentColor" opacity="0.4"/>
+          <circle cx="14" cy="50" r="1.5" fill="currentColor" opacity="0.4"/>
+        </svg>
+      </div>
+      <div class="card-title">
+        <span>液态流光终端</span>
+        <span class="card-category">AURORA PANE</span>
+      </div>
+      <p class="card-desc">
+        专为 xTerm 硬件加速半透明磨砂毛玻璃 (Frosted Glass / Liquid Glass) 打造。双向对称光柱交汇，中心光环容纳脉冲光标核心，空灵优雅。
+      </p>
+      <ul class="features-list">
+        <li><strong>终端意向</strong>：中心微光脉冲核 + 四方轨道锚定点</li>
+        <li><strong>视觉气质</strong>：符合 Apple HIG 人机交互指南的轻盈呼吸感</li>
+        <li><strong>色彩兼容</strong>：对 TrueColor 24-bit 渐变光晕支持极佳</li>
+      </ul>
+      <div class="card-actions">
+        <button class="action-btn" onclick="copySvg('v6')">复制 SVG 代码</button>
+        <a class="action-btn" href="variants/variant_6_liquid_glass.svg" download="xTerm-v6.svg">下载 SVG</a>
+        <a class="action-btn" href="png/variant_6.png" download="xTerm-v6.png">下载 PNG</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- macOS Native Production App Icon Hero -->
+  <div class="section-title">生产级 macOS 原生应用大图标 (Production App Icon)</div>
+
+  <div class="hero-macos">
+    <div class="hero-img-wrap">
+      <img src="png/app_icon_macos.png" alt="xTerm macOS App Icon 1024x1024" id="hero-img">
+    </div>
+    <div class="hero-info">
+      <div class="badge" style="margin-bottom: 12px;">MACOS DOCK & LAUNCHPAD READY</div>
+      <h3>xTerm macOS 原生图标大师版</h3>
+      <p>
+        严格遵循 Apple Human Interface Guidelines 规范，原生集成 Apple 连续曲率圆角矩形 (Squircle)、高光倒角刃边、深空黑曜石拉丝质感、内凹暗黑终端工作台、金属高光红黄绿窗口控制按钮，以及发光电光青/极光翠绿渐变 X 核心徽标。
+      </p>
+
+      <!-- Multi-scale Dock Simulation -->
+      <div class="scale-label" style="margin-bottom: 8px;">DOCK 与微缩显示效果模拟：</div>
+      <div class="dock-sim">
+        <div class="scale-box">
+          <img src="png/app_icon_macos.png" style="width: 20px; height: 20px; border-radius: 4px;">
+          <span class="scale-label">20px</span>
+        </div>
+        <div class="scale-box">
+          <img src="png/app_icon_macos.png" style="width: 32px; height: 32px; border-radius: 7px;">
+          <span class="scale-label">32px</span>
+        </div>
+        <div class="scale-box">
+          <img src="png/app_icon_macos.png" class="dock-icon">
+          <span class="scale-label">48px (Dock)</span>
+          <div class="dock-dot"></div>
+        </div>
+        <div class="scale-box">
+          <img src="png/app_icon_macos.png" style="width: 64px; height: 64px; border-radius: 14px;">
+          <span class="scale-label">64px</span>
+        </div>
+        <div class="scale-box">
+          <img src="png/app_icon_macos.png" style="width: 96px; height: 96px; border-radius: 20px;">
+          <span class="scale-label">96px</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 High-End Presentation Showcases -->
+  <div class="section-title">高规格品牌展示场景 (Editorial Showcase Presentations)</div>
+
+  <div class="showcase-grid">
+
+    <!-- Showcase 1 -->
+    <div class="showcase-card">
+      <img src="png/showcase_void.png" alt="Showcase Void">
+      <div class="showcase-meta">
+        <h4>01 // THE VOID (绝对虚空)</h4>
+        <p>极致硬核纯黑，冰冷极细电子胶片噪点与极光青边际微晕。适合底层基础架构与高性能生产力定位。</p>
+      </div>
+    </div>
+
+    <!-- Showcase 2 -->
+    <div class="showcase-card">
+      <img src="png/showcase_frosted.png" alt="Showcase Frosted">
+      <div class="showcase-meta">
+        <h4>02 // FROSTED HORIZON (磨砂穹顶)</h4>
+        <p>深钛灰岩石微尘质感，大面积低饱和冷灰蓝光晕，与 xTerm 毛玻璃透明终端美学一脉相承。</p>
+      </div>
+    </div>
+
+    <!-- Showcase 3 -->
+    <div class="showcase-card">
+      <img src="png/showcase_led_matrix.png" alt="Showcase LED Matrix">
+      <div class="showcase-meta">
+        <h4>03 // LED MATRIX (数字硬件)</h4>
+        <p>致敬 VT100 / 复古 CRT 阴极射线管绿色荧光点阵与扫描线，极客浪漫与硬核黑客美学。</p>
+      </div>
+    </div>
+
+    <!-- Showcase 4 -->
+    <div class="showcase-card">
+      <img src="png/showcase_swiss_flat.png" alt="Showcase Swiss Flat">
+      <div class="showcase-meta">
+        <h4>04 // SWISS FLAT (瑞士极简扁平)</h4>
+        <p>经典无衬线网格与绝对纯粹的黑白对比，永恒的现代主义与工程理性权威感。</p>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+  function toggleTheme() {
+    const body = document.body;
+    const isDark = body.getAttribute('data-theme') !== 'light';
+    body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('theme-icon').textContent = isDark ? '☀️' : '◐';
+    document.getElementById('theme-text').textContent = isDark ? '切回深色模式' : '切换深浅背景';
+  }
+
+  const rawSvgs = {
+    v1: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M 24 24 L 48 50 L 24 76" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 48 50 L 76 78" stroke-width="6.5" stroke-linecap="round"/><path d="M 76 24 L 58 42" stroke-width="6.5" stroke-linecap="round"/><rect x="56" y="47" width="18" height="6" rx="3" fill="currentColor"/><circle cx="48" cy="50" r="3.2" fill="currentColor"/></svg>`,
+    v2: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><rect x="12" y="12" width="76" height="76" rx="18" stroke="currentColor" stroke-width="3"/><line x1="12" y1="26" x2="88" y2="26" stroke="currentColor" stroke-width="1.5" opacity="0.3"/><circle cx="21" cy="19" r="2.2" fill="currentColor"/><circle cx="27" cy="19" r="2.2" fill="currentColor" opacity="0.5"/><circle cx="33" cy="19" r="2.2" fill="currentColor" opacity="0.25"/><line x1="22" y1="36" x2="78" y2="78" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><line x1="78" y1="36" x2="57" y2="52" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><line x1="43" y1="62" x2="22" y2="78" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/><path d="M 28 54 L 34 57 L 28 60" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="66" y="55" width="6" height="4" rx="1" fill="currentColor"/><circle cx="50" cy="57" r="3" fill="currentColor"/></svg>`,
+    v3: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><path d="M 16 22 Q 50 18, 84 22 Q 88 50, 84 78 Q 50 82, 16 78 Q 12 50, 16 22 Z" stroke="currentColor" stroke-width="2" opacity="0.25"/><path d="M 22 28 L 26 31 L 22 34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/><line x1="29" y1="34" x2="35" y2="34" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/><g fill="currentColor"><rect x="25" y="27.5" width="10" height="5" rx="2.5"/><rect x="65" y="27.5" width="10" height="5" rx="2.5"/><rect x="32" y="34.5" width="10" height="5" rx="2.5"/><rect x="58" y="34.5" width="10" height="5" rx="2.5"/><rect x="39" y="41.5" width="10" height="5" rx="2.5"/><rect x="51" y="41.5" width="10" height="5" rx="2.5"/><rect x="42" y="47.5" width="16" height="6.5" rx="3.25"/><rect x="39" y="53.5" width="10" height="5" rx="2.5"/><rect x="51" y="53.5" width="10" height="5" rx="2.5"/><rect x="32" y="60.5" width="10" height="5" rx="2.5"/><rect x="58" y="60.5" width="10" height="5" rx="2.5"/><rect x="25" y="67.5" width="10" height="5" rx="2.5"/><rect x="65" y="67.5" width="10" height="5" rx="2.5"/></g></svg>`,
+    v4: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><polygon points="24,24 35,24 76,65 76,76 65,76 24,35" fill="currentColor" opacity="0.95"/><polygon points="76,24 65,24 49,40 57,48" fill="currentColor" opacity="0.6"/><polygon points="43,52 51,60 35,76 24,76" fill="currentColor" opacity="0.6"/><line x1="24" y1="24" x2="76" y2="76" stroke="currentColor" stroke-width="1" opacity="0.3"/><path d="M 17 25 L 21 29.5 L 17 34" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="64" y="80" width="16" height="4.5" rx="2.25" fill="currentColor"/></svg>`,
+    v5: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><defs><mask id="m5"><rect width="100" height="100" fill="white"/><path d="M 32 38 L 45 50 L 32 62" stroke="black" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><rect x="55" y="47" width="13" height="6" rx="2.5" fill="black"/></mask></defs><g mask="url(#m5)" fill="currentColor"><rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(45, 50, 50)"/><rect x="22" y="43" width="56" height="14" rx="7" transform="rotate(-45, 50, 50)"/></g><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity="0.35"><path d="M 18 26 L 18 18 L 26 18"/><path d="M 74 18 L 82 18 L 82 26"/><path d="M 18 74 L 18 82 L 26 82"/><path d="M 74 82 L 82 82 L 82 74"/></g></svg>`,
+    v6: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="14" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3" opacity="0.3"/><circle cx="50" cy="50" r="36" stroke="currentColor" stroke-width="1" opacity="0.15"/><g stroke="currentColor" stroke-linecap="round"><line x1="25" y1="25" x2="40" y2="40" stroke-width="5"/><line x1="60" y1="60" x2="75" y2="75" stroke-width="5"/><line x1="75" y1="25" x2="60" y2="40" stroke-width="5"/><line x1="40" y1="60" x2="25" y2="75" stroke-width="5"/></g><path d="M 28 44 L 35 50 L 28 56" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="4" fill="currentColor"/><rect x="58" y="48" width="14" height="4.5" rx="2.25" fill="currentColor"/><circle cx="50" cy="14" r="1.5" fill="currentColor" opacity="0.4"/><circle cx="86" cy="50" r="1.5" fill="currentColor" opacity="0.4"/><circle cx="50" cy="86" r="1.5" fill="currentColor" opacity="0.4"/><circle cx="14" cy="50" r="1.5" fill="currentColor" opacity="0.4"/></svg>`
+  };
+
+  function copySvg(key) {
+    const svg = rawSvgs[key];
+    navigator.clipboard.writeText(svg).then(() => {
+      alert('已成功复制 SVG 代码到剪贴板！');
+    }).catch(err => {
+      console.error(err);
+      alert('复制失败，请直接打开 SVG 文件复制。');
+    });
+  }
+</script>
+
+</body>
+</html>
