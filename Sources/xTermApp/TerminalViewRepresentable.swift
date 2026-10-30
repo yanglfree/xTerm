@@ -4,17 +4,165 @@ import AppKit
 import SwiftTerm
 import xTermCore
 
-/// Custom subclass of LocalProcessTerminalView supporting file drag-and-drop and custom styling.
+/// Custom subclass of LocalProcessTerminalView supporting file drag-and-drop, custom styling,
+/// and Command-hover link highlighting with pointing hand cursor and click-to-open.
+@MainActor
 final class XTermProcessTerminalView: LocalProcessTerminalView {
     var onFileDropped: ((String) -> Void)?
+    var currentWorkingDir: String?
+
+    private var customTrackingArea: NSTrackingArea?
+    private var localEventMonitor: Any?
+    private var isHoveringLink = false
+    private weak var lastProcessedMouseMoveEvent: NSEvent?
 
     override init(frame: NSRect) {
         super.init(frame: frame)
         registerForDraggedTypes([.fileURL, .string])
+        linkHighlightMode = .hoverWithModifier
+        linkReporting = .implicit
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window = window else {
+            if let monitor = localEventMonitor {
+                NSEvent.removeMonitor(monitor)
+                localEventMonitor = nil
+            }
+            return
+        }
+
+        window.acceptsMouseMovedEvents = true
+
+        if localEventMonitor == nil {
+            localEventMonitor = NSEvent.addLocalMonitorForEvents(matching: [.mouseMoved, .flagsChanged]) { [weak self] event in
+                guard let self = self, self.window != nil, !self.isHidden else { return event }
+                let locationInWindow = event.locationInWindow
+                let pointInView = self.convert(locationInWindow, from: nil)
+
+                if self.bounds.contains(pointInView) {
+                    if event.type == .mouseMoved {
+                        self.handleMouseMovedEvent(event, atPointInWindow: locationInWindow)
+                    } else if event.type == .flagsChanged {
+                        self.handleFlagsChangedEvent(event, atPointInWindow: locationInWindow)
+                    }
+                } else if self.isHoveringLink {
+                    self.clearLinkHover()
+                }
+                return event
+            }
+        }
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let existing = customTrackingArea {
+            removeTrackingArea(existing)
+        }
+        let area = NSTrackingArea(
+            rect: bounds,
+            options: [.mouseMoved, .mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        customTrackingArea = area
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        if event.modifierFlags.contains(.command) {
+            let pointInView = convert(event.locationInWindow, from: nil)
+            if let target = resolvedTarget(atPointInWindow: event.locationInWindow, pointInView: pointInView) {
+                TerminalPathOpener.open(target: target)
+                return
+            }
+        }
+        super.mouseUp(with: event)
+    }
+
+    override func requestOpenLink(source: TerminalView, link: String, params: [String : String]) {
+        if let resolved = TerminalPathOpener.resolve(link: link, workingDirectory: currentWorkingDir) {
+            TerminalPathOpener.open(target: resolved)
+        } else {
+            super.requestOpenLink(source: source, link: link, params: params)
+        }
+    }
+
+    private func handleMouseMovedEvent(_ event: NSEvent, atPointInWindow pointInWindow: NSPoint) {
+        if lastProcessedMouseMoveEvent !== event {
+            lastProcessedMouseMoveEvent = event
+            self.mouseMoved(with: event)
+        }
+        updateLinkHoverAndCursor(modifierFlags: event.modifierFlags, pointInWindow: pointInWindow)
+    }
+
+    private func handleFlagsChangedEvent(_ event: NSEvent, atPointInWindow pointInWindow: NSPoint) {
+        self.flagsChanged(with: event)
+        let pointInView = convert(pointInWindow, from: nil)
+        if bounds.contains(pointInView) {
+            updateLinkHoverAndCursor(modifierFlags: event.modifierFlags, pointInWindow: pointInWindow)
+        } else {
+            clearLinkHover()
+        }
+    }
+
+    private func updateLinkHoverAndCursor(modifierFlags: NSEvent.ModifierFlags, pointInWindow: NSPoint) {
+        guard modifierFlags.contains(.command) else {
+            clearLinkHover()
+            return
+        }
+
+        let pointInView = convert(pointInWindow, from: nil)
+        guard bounds.contains(pointInView) else {
+            clearLinkHover()
+            return
+        }
+
+        let target = resolvedTarget(atPointInWindow: pointInWindow, pointInView: pointInView)
+        if target != nil {
+            isHoveringLink = true
+            NSCursor.pointingHand.set()
+        } else {
+            clearLinkHover()
+        }
+    }
+
+    private func clearLinkHover() {
+        if isHoveringLink {
+            isHoveringLink = false
+            NSCursor.iBeam.set()
+        }
+    }
+
+    func resolvedTarget(atPointInWindow pointInWindow: NSPoint, pointInView: NSPoint) -> TerminalPathOpener.ResolvedTarget? {
+        guard bounds.contains(pointInView) else { return nil }
+        let charIndex = characterIndex(for: pointInWindow)
+        guard terminal != nil, terminal.cols > 0 else { return nil }
+        let screenRow = charIndex / terminal.cols
+        let screenCol = charIndex % terminal.cols
+
+        // 1. Query SwiftTerm's implicit & explicit link detection
+        let screenPos = Position(col: screenCol, row: screenRow)
+        if let candidate = terminal.link(at: .screen(screenPos), mode: .explicitAndImplicit),
+           let resolved = TerminalPathOpener.resolve(link: candidate, workingDirectory: currentWorkingDir) {
+            return resolved
+        }
+
+        // 2. Fallback: inspect display buffer line to match file or directory tokens relative to working directory
+        if let line = terminal.getScrollInvariantLine(row: screenRow) {
+            let lineStr = line.translateToString(trimRight: true)
+            if let token = TerminalPathOpener.extractToken(from: lineStr, atColumn: screenCol),
+               let resolved = TerminalPathOpener.resolve(link: token, workingDirectory: currentWorkingDir) {
+                return resolved
+            }
+        }
+
+        return nil
     }
 
     override func draggingEntered(_ sender: NSDraggingInfo) -> NSDragOperation {
@@ -60,6 +208,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
     func makeNSView(context: Context) -> XTermProcessTerminalView {
         let view = XTermProcessTerminalView(frame: .zero)
+        view.currentWorkingDir = session.currentDirectory
         let coordinator = context.coordinator
         view.processDelegate = coordinator
         coordinator.terminalView = view
@@ -130,6 +279,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
         context.coordinator.parent = self
         context.coordinator.applyAppearance(on: nsView, theme: theme, preferences: preferences, force: false)
 
+        nsView.currentWorkingDir = session.currentDirectory
         nsView.isHidden = !isTabActive
         if !nsView.isHidden {
             nsView.needsDisplay = true
@@ -263,6 +413,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             if pid > 0, let kernelCwd = ProcessDirectoryLookup.currentDirectory(for: pid) {
                 if FileManager.default.fileExists(atPath: kernelCwd) {
                     parent.session.updateDirectory(kernelCwd)
+                    (view as? XTermProcessTerminalView)?.currentWorkingDir = kernelCwd
                     return
                 }
             }
@@ -270,6 +421,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             // 2. Secondary: extract directory from session title (e.g. user@host:~/...)
             if let extracted = ProcessDirectoryLookup.extractPath(from: parent.session.title) {
                 parent.session.updateDirectory(extracted)
+                (view as? XTermProcessTerminalView)?.currentWorkingDir = extracted
             }
         }
 
