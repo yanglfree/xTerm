@@ -94,6 +94,15 @@ struct xTermApp: App {
             CommandGroup(after: .windowArrangement) {
                 Divider()
 
+                Button("Zoom to Fill Screen (Toggle)") {
+                    if let keyWindow = NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow {
+                        WindowZoomManager.shared.toggleZoomToFill(window: keyWindow)
+                    }
+                }
+                .keyboardShortcut("z", modifiers: [.command, .control])
+
+                Divider()
+
                 Button("Select Next Tab") {
                     model.selectNextTab()
                 }

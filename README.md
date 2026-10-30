@@ -16,6 +16,8 @@ A modern, high-performance, self-developed native macOS terminal emulator built 
   OSC 7 directory change detection, automatic Git repository root detection and active branch indicator, live process status, and directory copy shortcuts.
 - **In-Buffer Full Text Search**:
   Floating search overlay (`Cmd+F`) with next (`Cmd+G`) and previous (`Cmd+Shift+G`) match navigation and instant scroll-to-reveal.
+- **Title Bar Double-Click Zoom (Fill Screen)**:
+  Double-clicking anywhere on the title bar or tab bar background automatically zooms the window to fill the current display's visible work area (`visibleFrame`, avoiding the macOS Dock and Menu Bar) without switching to a separate Spaces fullscreen. Double-clicking again restores the previous window bounds. Single-clicking and dragging moves the window natively.
 - **Classic Theme Presets & Liquid Glass Blur**:
   Built-in palettes including **Dracula**, **One Dark**, **Solarized Dark**, **Solarized Light**, **Monokai Pro**, **Retro CRT Green**, and **xTerm Dark**. Full support for hardware-accelerated translucent frosted glass (`NSVisualEffectView`) with customizable opacity.
 - **Developer Command Snippets Library**:
@@ -35,6 +37,7 @@ A modern, high-performance, self-developed native macOS terminal emulator built 
 | `Cmd + W` | Close Active Pane (or Tab if last pane) |
 | `Cmd + Shift + W` | Close Current Tab |
 | `Cmd + Option + B` | Toggle Broadcast Input Mode |
+| `Cmd + Control + Z` | Zoom to Fill Screen (Toggle) |
 | `Cmd + F` | Find in Terminal Buffer |
 | `Cmd + G` | Find Next Match |
 | `Cmd + Shift + G` | Find Previous Match |

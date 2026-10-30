@@ -1,12 +1,16 @@
 import SwiftUI
 import xTermCore
 
-/// Modern, sleek tab bar with tab item cards, close buttons, and quick action icons.
+/// Modern, sleek tab bar with tab item cards, close buttons, quick action icons, and double-click to zoom.
 struct TabBarView: View {
     @Bindable var model: TerminalAppModel
 
     var body: some View {
         HStack(spacing: 0) {
+            // Margin for native macOS window traffic lights (close, minimize, zoom)
+            Spacer()
+                .frame(width: 72)
+
             // Scrollable Tab List
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
@@ -14,11 +18,13 @@ struct TabBarView: View {
                         tabItemView(tab: tab, index: index)
                     }
                 }
-                .padding(.horizontal, 8)
+                .padding(.horizontal, 4)
                 .padding(.vertical, 4)
             }
 
-            Spacer()
+            // Interactive title bar region: double-click to zoom/fill, drag to move window
+            TitleBarInteractionView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // Header Action Buttons
             HStack(spacing: 6) {
@@ -99,7 +105,13 @@ struct TabBarView: View {
             }
             .padding(.trailing, 10)
         }
-        .background(Color(NSColor.windowBackgroundColor).opacity(0.5))
+        .frame(height: 38)
+        .background(
+            ZStack {
+                Color(NSColor.windowBackgroundColor).opacity(0.5)
+                TitleBarInteractionView()
+            }
+        )
         .overlay(
             Divider()
                 .opacity(0.3),
