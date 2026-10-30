@@ -1,0 +1,92 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "xTerm Pad and 2in1 Terminal Module"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "xTerm Native Terminal Ability"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "xTerm"
+    },
+    {
+      "name": "tab_terminal",
+      "value": "Terminal"
+    },
+    {
+      "name": "tab_files",
+      "value": "Workspace Files"
+    },
+    {
+      "name": "tab_ssh",
+      "value": "Remote SSH"
+    },
+    {
+      "name": "tab_snippets",
+      "value": "Snippets"
+    },
+    {
+      "name": "tab_settings",
+      "value": "Settings"
+    },
+    {
+      "name": "btn_new_tab",
+      "value": "New Tab"
+    },
+    {
+      "name": "btn_split_v",
+      "value": "Split Vertically"
+    },
+    {
+      "name": "btn_split_h",
+      "value": "Split Horizontally"
+    },
+    {
+      "name": "btn_close_pane",
+      "value": "Close Pane"
+    },
+    {
+      "name": "btn_broadcast",
+      "value": "Broadcast"
+    },
+    {
+      "name": "btn_search",
+      "value": "Search"
+    },
+    {
+      "name": "placeholder_search",
+      "value": "Search in terminal buffer..."
+    },
+    {
+      "name": "placeholder_command",
+      "value": "Enter command or 'help'..."
+    },
+    {
+      "name": "theme_title",
+      "value": "Color Themes"
+    },
+    {
+      "name": "font_size_title",
+      "value": "Font Size"
+    },
+    {
+      "name": "cursor_style_title",
+      "value": "Cursor Style"
+    },
+    {
+      "name": "terminal_opacity_title",
+      "value": "Window Opacity"
+    },
+    {
+      "name": "toast_broadcast_on",
+      "value": "Broadcast mode enabled"
+    },
+    {
+      "name": "toast_broadcast_off",
+      "value": "Broadcast mode disabled"
+    }
+  ]
+}

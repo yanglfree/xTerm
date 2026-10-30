@@ -1,111 +1,57 @@
 # xTerm
 
-A modern, high-performance, self-developed native macOS terminal emulator built in Swift 6, SwiftUI, and AppKit. Designed for developers who demand native Apple craftsmanship, fluid split-pane workflows, frosted glass aesthetics, and production-grade VT100/xterm emulation.
+A modern, high-performance, developer-first terminal emulator suite supporting macOS and HarmonyOS NEXT (Pad and PC 2-in-1).
 
 ---
 
-## ⚡️ Key Features
+## 📁 Repository Structure
 
-- **Industrial VT100 / Xterm 24-bit TrueColor Emulation**:
-  Full support for interactive curses applications (`vim`, `nano`, `htop`, `tmux`, `less`), ANSI escape sequences, mouse tracking, bracketed paste, and alternate screen buffers.
-- **Unlimited Binary Tree Split Panes**:
-  Split any active pane horizontally or vertically (`Cmd+D` / `Cmd+Shift+D`) to arbitrary depths. Smooth draggable split dividers, automatic sibling promotion when closing panes, and keyboard-driven pane focus navigation (`Cmd+Option+ArrowKeys`).
-- **Simultaneous Broadcast Input**:
-  Toggle broadcast mode (`Cmd+Option+B`) to broadcast keyboard keystrokes and shell commands to all split panes within the current tab or across all open tabs simultaneously—a hallmark feature for multi-server operations and cluster management.
-- **Real-time Status & Context Awareness**:
-  OSC 7 directory change detection, automatic Git repository root detection and active branch indicator, live process status, and directory copy shortcuts.
-- **In-Buffer Full Text Search**:
-  Floating search overlay (`Cmd+F`) with next (`Cmd+G`) and previous (`Cmd+Shift+G`) match navigation and instant scroll-to-reveal.
-- **Title Bar Double-Click Zoom (Fill Screen)**:
-  Double-clicking anywhere on the title bar or tab bar background automatically zooms the window to fill the current display's visible work area (`visibleFrame`, avoiding the macOS Dock and Menu Bar) without switching to a separate Spaces fullscreen. Double-clicking again restores the previous window bounds. Single-clicking and dragging moves the window natively.
-- **Classic Theme Presets & Liquid Glass Blur**:
-  Built-in palettes including **Dracula**, **One Dark**, **Solarized Dark**, **Solarized Light**, **Monokai Pro**, **Retro CRT Green**, and **xTerm Dark**. Full support for hardware-accelerated translucent frosted glass (`NSVisualEffectView`) with customizable opacity.
-- **Developer Command Snippets Library**:
-  Built-in categorized command snippets (`Cmd+Shift+K`) for Git, Docker, System Diagnostics, and Network queries with one-click injection.
-- **Drag & Drop Integration**:
-  Drag files or folders from Finder into the terminal to automatically paste properly escaped shell paths.
-
----
-
-## ⌨️ Keyboard Shortcuts
-
-| Shortcut | Action |
-| :--- | :--- |
-| `Cmd + T` | New Terminal Tab |
-| `Cmd + D` | Split Pane Vertically |
-| `Cmd + Shift + D` | Split Pane Horizontally |
-| `Cmd + W` | Close Active Pane (or Tab if last pane) |
-| `Cmd + Shift + W` | Close Current Tab |
-| `Cmd + Option + B` | Toggle Broadcast Input Mode |
-| `Cmd + Control + Z` | Zoom to Fill Screen (Toggle) |
-| `Cmd + F` | Find in Terminal Buffer |
-| `Cmd + G` | Find Next Match |
-| `Cmd + Shift + G` | Find Previous Match |
-| `Cmd + K` | Clear Terminal Screen & Scrollback |
-| `Cmd + Shift + K` | Open Command Snippets Library |
-| `Cmd + ]` / `Cmd + [` | Select Next / Previous Tab |
-| `Cmd + Option + ←/→/↑/↓` | Navigate Pane Focus Directionally |
-| `Cmd + +` / `Cmd + -` | Zoom Font In / Out |
-| `Cmd + 0` | Reset Font Zoom |
-| `Cmd + ,` | Preferences Window |
-
----
-
-## 🏛 Architecture
-
-The project is structured into modular layers adhering to Swift 6 strict concurrency:
-
-```
+```text
 xTerm/
-├── Sources/
-│   ├── xTermCore/                  # Pure Swift business logic & terminal engine
-│   │   ├── Theme.swift             # 16-color ANSI themes, hex parsing, color bridges
-│   │   ├── PaneSession.swift       # Session state, OSC 7, Git branch detection
-│   │   ├── SplitTree.swift         # Immutable Binary Split Tree topology & operations
-│   │   ├── TerminalTab.swift       # Tab state model managing pane trees
-│   │   ├── BroadcastDispatcher.swift # Simultaneous keystroke broadcaster
-│   │   ├── SnippetManager.swift    # Snippets storage and persistence
-│   │   ├── TerminalPreferences.swift # Persisted user configurations
-│   │   └── TerminalAppModel.swift  # Root coordinator model
-│   └── xTermApp/                   # SwiftUI & AppKit presentation layer
-│       ├── xTermApp.swift          # @main entry point with macOS CommandMenu
-│       ├── ContentView.swift       # Main visual shell with Liquid Glass blur
-│       ├── TabBarView.swift        # Sleek tab strip with actions
-│       ├── SplitPaneView.swift     # Recursive binary tree pane renderer
-│       ├── ResizableSplitView.swift # Draggable splitter component
-│       ├── TerminalSessionContainerView.swift # Individual pane wrapper & header
-│       ├── TerminalViewRepresentable.swift    # AppKit LocalProcessTerminalView bridge
-│       ├── FindBarView.swift       # Floating buffer search bar
-│       ├── SnippetSheetView.swift  # Command snippet manager drawer
-│       └── PreferencesView.swift   # Visual preference settings modal
-├── Tests/
-│   └── xTermTests/                 # Unit test suite for SplitTree, Themes, Broadcast
-├── scripts/
-│   └── build_app.sh                # Release build and .app bundle packager
-└── Package.swift                   # Swift Package Manager definition
+├── mac/        # Native macOS terminal emulator (Swift 6, SwiftUI, AppKit)
+└── harmony/    # Native HarmonyOS terminal application (ArkTS, ArkUI, Pad & 2in1 only)
 ```
 
 ---
 
-## 🛠 Building & Running
+## 🍏 macOS Native App (`mac/`)
 
-### Requirements
-- macOS 14.0 or later
-- Xcode 15+ / Swift 6.0+
+Built with Swift 6, SwiftUI, and AppKit for native Apple silicon performance:
+- **VT100 / Xterm 24-bit TrueColor Emulation**
+- **Unlimited Binary Tree Split Panes** (`Cmd+D`, `Cmd+Shift+D`)
+- **Simultaneous Broadcast Input** (`Cmd+Option+B`)
+- **In-Buffer Full Text Search** (`Cmd+F`)
+- **Developer Command Snippets Library** (`Cmd+Shift+K`)
+- **Title Bar Double-Click Zoom (Fill Screen)**
+- **Classic Themes**: Dracula, One Dark, Solarized Dark, Solarized Light, Monokai Pro, Retro CRT Green, and xTerm Dark.
 
-### Build Debug Binary
+### macOS Build & Test
 ```bash
-swift build
-```
-
-### Run Unit Tests
-```bash
+cd mac
 swift test
+swift build -c release
 ```
 
-### Build & Package macOS `.app` Application Bundle
+---
+
+## 📱 HarmonyOS Native App (`harmony/`)
+
+Architected exclusively for large-screen HarmonyOS devices: **Pad (Tablet)** and **PC 2-in-1** (`deviceTypes: ["tablet", "2in1"]`).
+
+### Key Features
+- **Pad & PC 2-in-1 Adaptive Architecture**: Permanent navigation sidebar, wide multi-pane layout, touch accessory keybar for tablets, and full physical keyboard/mouse support for 2-in-1s.
+- **Binary Tree Split Panes**: Horizontally and vertically split terminal panes with responsive dividers, active session focus rings, and automatic child promotion upon closure.
+- **Simultaneous Broadcast Input**: Broadcast commands across all split panes within the active tab simultaneously.
+- **Full Shell Sandbox Engine**: Integrated persistent workspace (`/workspace`) with built-in commands (`ls`, `cd`, `pwd`, `cat`, `mkdir`, `touch`, `cp`, `mv`, `rm`, `grep`, `echo`, `curl`, `ping`, `ssh`, `uname`, `uptime`, `whoami`, `env`, `export`, `date`, `clear`, `history`).
+- **Interactive Workspace File Explorer**: Browse folders, create files, delete entries, and inspect code in a graphical side-by-side file preview pane.
+- **Remote SSH Host Manager**: Manage SSH connection profiles, test DNS/network reachability, and trigger SSH connection commands directly.
+- **Developer Command Snippets Library**: Instant access to organized commands for Git, Docker, System Diagnostics, Network, and HarmonyOS tools.
+- **In-Buffer Full-Text Search**: Search terminal lines with match counter and previous/next navigation.
+- **Matching Color Palettes**: Dracula, One Dark, Solarized Dark, Solarized Light, Monokai Pro, Retro CRT Green, and xTerm Dark.
+
+### HarmonyOS Build
 ```bash
-./scripts/build_app.sh
+cd harmony
+hvigorw assembleHap
 ```
-The resulting self-contained, ad-hoc signed application bundle will be created at:
-`output/xTerm.app`
+The compiled HAP package is generated under `harmony/entry/build/default/outputs/default/entry-default-unsigned.hap`.

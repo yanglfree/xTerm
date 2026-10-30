@@ -1,12 +1,30 @@
 # macOS and Xcode build artifacts
 .DS_Store
 .build/
+mac/.build/
 .swiftpm/
 Packages/
 DerivedData/
 *.xcodeproj/xcuserdata/
 *.xcworkspace/xcuserdata/
 
-# Artifacts
+# HarmonyOS build artifacts
+.hvigor/
+harmony/.hvigor/
+.idea/
+harmony/.idea/
+oh_modules/
+harmony/oh_modules/
+harmony/entry/oh_modules/
+build/
+harmony/build/
+harmony/entry/build/
+*.hap
+*.har
+*.hsp
+
+# Artifacts & logs
 output/
+mac/output/
 *.log
+

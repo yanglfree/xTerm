@@ -1,0 +1,8 @@
+{
+  "modelVersion": "5.0.0",
+  "description": "xTerm for HarmonyOS Pad and 2in1",
+  "dependencies": {},
+  "devDependencies": {
+    "@ohos/hypium": "1.0.28"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "float": [
+    {
+      "name": "default_padding",
+      "value": "12vp"
+    },
+    {
+      "name": "card_radius",
+      "value": "8vp"
+    }
+  ]
+}

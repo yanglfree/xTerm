@@ -1,0 +1,92 @@
+{
+  "string": [
+    {
+      "name": "module_desc",
+      "value": "xTerm 平板与二合一终端模块"
+    },
+    {
+      "name": "EntryAbility_desc",
+      "value": "xTerm 原生终端组件"
+    },
+    {
+      "name": "EntryAbility_label",
+      "value": "xTerm"
+    },
+    {
+      "name": "tab_terminal",
+      "value": "终端"
+    },
+    {
+      "name": "tab_files",
+      "value": "工作区文件"
+    },
+    {
+      "name": "tab_ssh",
+      "value": "远程 SSH"
+    },
+    {
+      "name": "tab_snippets",
+      "value": "代码片段"
+    },
+    {
+      "name": "tab_settings",
+      "value": "设置"
+    },
+    {
+      "name": "btn_new_tab",
+      "value": "新建标签"
+    },
+    {
+      "name": "btn_split_v",
+      "value": "垂直分屏"
+    },
+    {
+      "name": "btn_split_h",
+      "value": "水平分屏"
+    },
+    {
+      "name": "btn_close_pane",
+      "value": "关闭当前分屏"
+    },
+    {
+      "name": "btn_broadcast",
+      "value": "广播输入"
+    },
+    {
+      "name": "btn_search",
+      "value": "缓冲区搜索"
+    },
+    {
+      "name": "placeholder_search",
+      "value": "在终端缓冲区中搜索..."
+    },
+    {
+      "name": "placeholder_command",
+      "value": "输入命令或 'help'..."
+    },
+    {
+      "name": "theme_title",
+      "value": "终端主题"
+    },
+    {
+      "name": "font_size_title",
+      "value": "字体大小"
+    },
+    {
+      "name": "cursor_style_title",
+      "value": "光标样式"
+    },
+    {
+      "name": "terminal_opacity_title",
+      "value": "窗口透明度"
+    },
+    {
+      "name": "toast_broadcast_on",
+      "value": "广播输入模式已开启"
+    },
+    {
+      "name": "toast_broadcast_off",
+      "value": "广播输入模式已关闭"
+    }
+  ]
+}

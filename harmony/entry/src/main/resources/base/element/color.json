@@ -1,0 +1,32 @@
+{
+  "color": [
+    {
+      "name": "start_window_background",
+      "value": "#181A1F"
+    },
+    {
+      "name": "primary_accent",
+      "value": "#61AFEF"
+    },
+    {
+      "name": "background_dark",
+      "value": "#1E1E24"
+    },
+    {
+      "name": "background_surface",
+      "value": "#282C34"
+    },
+    {
+      "name": "text_primary",
+      "value": "#ABB2BF"
+    },
+    {
+      "name": "text_secondary",
+      "value": "#5C6370"
+    },
+    {
+      "name": "border_subtle",
+      "value": "#3E4451"
+    }
+  ]
+}
