@@ -1,0 +1,12 @@
+# macOS and Xcode build artifacts
+.DS_Store
+.build/
+.swiftpm/
+Packages/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# Artifacts
+output/
+*.log
