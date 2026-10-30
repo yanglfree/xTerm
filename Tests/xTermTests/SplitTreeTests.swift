@@ -113,3 +113,44 @@ final class BroadcastAndThemeTests: XCTestCase {
         XCTAssertEqual(tab.allSessions.count, 1)
     }
 }
+
+@MainActor
+final class TerminalAppModelTests: XCTestCase {
+    func testMultiTabCreationAndSwitching() {
+        let model = TerminalAppModel()
+        XCTAssertEqual(model.tabs.count, 1)
+        let tab1 = model.tabs[0]
+        XCTAssertEqual(model.activeTabId, tab1.id)
+        XCTAssertEqual(model.activeTab?.id, tab1.id)
+
+        let tab2 = model.createNewTab()
+        XCTAssertEqual(model.tabs.count, 2)
+        XCTAssertEqual(model.activeTabId, tab2.id)
+        XCTAssertEqual(model.activeTab?.id, tab2.id)
+
+        // Switching back to tab1
+        model.selectTab(at: 0)
+        XCTAssertEqual(model.activeTabId, tab1.id)
+        XCTAssertEqual(model.activeTab?.id, tab1.id)
+
+        // Select next tab
+        model.selectNextTab()
+        XCTAssertEqual(model.activeTabId, tab2.id)
+
+        // Select previous tab
+        model.selectPreviousTab()
+        XCTAssertEqual(model.activeTabId, tab1.id)
+    }
+
+    func testClosingActiveTabSelectsNeighbor() {
+        let model = TerminalAppModel()
+        _ = model.tabs[0]
+        let tab2 = model.createNewTab()
+        let tab3 = model.createNewTab()
+        XCTAssertEqual(model.activeTabId, tab3.id)
+
+        model.closeTab(id: tab3.id)
+        XCTAssertEqual(model.tabs.count, 2)
+        XCTAssertEqual(model.activeTabId, tab2.id)
+    }
+}

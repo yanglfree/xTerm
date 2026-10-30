@@ -7,8 +7,12 @@ struct TerminalSessionContainerView: View {
     let tab: TerminalTab
     let session: PaneSession
 
-    private var isActive: Bool {
-        tab.activePaneId == session.id
+    private var isTabActive: Bool {
+        model.activeTabId == tab.id
+    }
+
+    private var isPaneActive: Bool {
+        isTabActive && tab.activePaneId == session.id
     }
 
     private var hasMultiplePanes: Bool {
@@ -25,21 +29,25 @@ struct TerminalSessionContainerView: View {
             // Terminal Core View
             TerminalViewRepresentable(
                 session: session,
+                isTabActive: isTabActive,
+                isPaneActive: isPaneActive,
                 theme: model.preferences.currentTheme,
                 preferences: model.preferences,
                 onInputSent: { text in
                     model.handleInput(text: text, from: session.id)
                 }
             )
+            .id(session.id)
             .clipped()
         }
         .contentShape(Rectangle())
         .onTapGesture {
+            model.activeTabId = tab.id
             tab.activePaneId = session.id
         }
         .overlay(
             RoundedRectangle(cornerRadius: 4)
-                .stroke(isActive && hasMultiplePanes ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
+                .stroke(isPaneActive && hasMultiplePanes ? Color.accentColor.opacity(0.6) : Color.clear, lineWidth: 1.5)
         )
     }
 
@@ -53,7 +61,7 @@ struct TerminalSessionContainerView: View {
             // Title
             Text(session.title)
                 .font(.system(size: 11, weight: .semibold, design: .monospaced))
-                .foregroundColor(isActive ? .primary : .secondary)
+                .foregroundColor(isPaneActive ? .primary : .secondary)
 
             // Working directory folder name
             Text(URL(fileURLWithPath: session.currentDirectory).lastPathComponent)
@@ -128,6 +136,6 @@ struct TerminalSessionContainerView: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(isActive ? Color.gray.opacity(0.15) : Color.gray.opacity(0.08))
+        .background(isPaneActive ? Color.gray.opacity(0.15) : Color.gray.opacity(0.08))
     }
 }

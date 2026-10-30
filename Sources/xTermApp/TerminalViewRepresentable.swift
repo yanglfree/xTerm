@@ -48,6 +48,8 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
 /// SwiftUI wrapper for macOS LocalProcessTerminalView with differential updates to prevent redundant layout cycles.
 struct TerminalViewRepresentable: NSViewRepresentable {
     let session: PaneSession
+    let isTabActive: Bool
+    let isPaneActive: Bool
     let theme: TerminalTheme
     let preferences: TerminalPreferences
     let onInputSent: (String) -> Void
@@ -64,6 +66,8 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
         // Apply appearance initially
         coordinator.applyAppearance(on: view, theme: theme, preferences: preferences, force: true)
+
+        view.isHidden = !isTabActive
 
         // Handle drag and drop
         view.onFileDropped = { [weak coordinator] droppedText in
@@ -111,12 +115,34 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             currentDirectory: session.currentDirectory
         )
 
+        if isTabActive && isPaneActive {
+            DispatchQueue.main.async {
+                if let window = view.window, window.firstResponder != view {
+                    window.makeFirstResponder(view)
+                }
+            }
+        }
+
         return view
     }
 
     func updateNSView(_ nsView: XTermProcessTerminalView, context: Context) {
         context.coordinator.parent = self
         context.coordinator.applyAppearance(on: nsView, theme: theme, preferences: preferences, force: false)
+
+        nsView.isHidden = !isTabActive
+        if !nsView.isHidden {
+            nsView.needsDisplay = true
+            nsView.needsLayout = true
+        }
+
+        if isTabActive && isPaneActive {
+            DispatchQueue.main.async {
+                if let window = nsView.window, window.firstResponder != nsView {
+                    window.makeFirstResponder(nsView)
+                }
+            }
+        }
     }
 
     @MainActor

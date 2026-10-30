@@ -7,24 +7,27 @@ struct TabBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Margin for native macOS window traffic lights (close, minimize, zoom)
-            Spacer()
-                .frame(width: 72)
-
-            // Scrollable Tab List
+            // Scrollable Tab List (starts cleanly on the left without an awkward empty gap)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
                         tabItemView(tab: tab, index: index)
                     }
                 }
-                .padding(.horizontal, 4)
+                .padding(.leading, 8)
+                .padding(.trailing, 4)
                 .padding(.vertical, 4)
             }
 
             // Interactive title bar region: double-click to zoom/fill, drag to move window
             TitleBarInteractionView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .onTapGesture(count: 2) {
+                    if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow {
+                        WindowZoomManager.shared.toggleZoomToFill(window: window)
+                    }
+                }
 
             // Header Action Buttons
             HStack(spacing: 6) {

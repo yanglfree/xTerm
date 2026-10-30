@@ -37,12 +37,14 @@ struct ContentView: View {
                 // Top Tab Bar Strip
                 TabBarView(model: model)
 
-                // Active Tab Content Area with Split Panes
+                // Tab Content Area with Split Panes (all tabs preserved in background)
                 ZStack {
-                    if let activeTab = model.activeTab {
-                        SplitPaneView(model: model, tab: activeTab, node: activeTab.rootPane)
-                    } else {
-                        Color.clear
+                    ForEach(model.tabs) { tab in
+                        let isTabActive = tab.id == model.activeTabId
+                        SplitPaneView(model: model, tab: tab, node: tab.rootPane)
+                            .opacity(isTabActive ? 1.0 : 0.0)
+                            .allowsHitTesting(isTabActive)
+                            .zIndex(isTabActive ? 1.0 : 0.0)
                     }
 
                     // Floating Search Overlay
@@ -62,6 +64,9 @@ struct ContentView: View {
                 // Bottom Status Bar
                 StatusBarView(model: model)
             }
+        }
+        .onAppear {
+            _ = WindowZoomManager.shared
         }
         .sheet(isPresented: $model.isSnippetSheetPresented) {
             SnippetSheetView(model: model)
