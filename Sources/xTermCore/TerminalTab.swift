@@ -20,10 +20,23 @@ public final class TerminalTab: Identifiable {
         return "Terminal"
     }
 
+    /// Current resolved working directory path
+    public var currentWorkingPath: String {
+        guard let session = activeSession else {
+            return FileManager.default.homeDirectoryForCurrentUser.path
+        }
+        if session.currentDirectory != FileManager.default.homeDirectoryForCurrentUser.path {
+            return session.currentDirectory
+        }
+        if let extracted = ProcessDirectoryLookup.extractPath(from: session.title) {
+            return extracted
+        }
+        return session.currentDirectory
+    }
+
     /// Formatted relative path (e.g. `../AI_CODE/XHub`, `Desktop`, or `~`)
     public var relativeDisplayPath: String {
-        let path = activeSession?.currentDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
-        return Self.abbreviatePath(path)
+        return Self.abbreviatePath(currentWorkingPath)
     }
 
     /// Shell process name, e.g. `-zsh`
@@ -56,7 +69,7 @@ public final class TerminalTab: Identifiable {
             let user = NSUserName()
             let host = ProcessInfo.processInfo.hostName.components(separatedBy: ".").first ?? "mac"
             let home = FileManager.default.homeDirectoryForCurrentUser.path
-            var path = session.currentDirectory
+            var path = currentWorkingPath
             if path == home {
                 path = "~"
             } else if path.hasPrefix(home + "/") {

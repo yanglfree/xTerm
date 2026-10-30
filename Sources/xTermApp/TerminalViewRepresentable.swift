@@ -137,6 +137,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
         }
 
         if isTabActive && isPaneActive {
+            context.coordinator.refreshWorkingDirectory(from: nsView)
             DispatchQueue.main.async {
                 if let window = nsView.window, window.firstResponder != nsView {
                     window.makeFirstResponder(nsView)
@@ -242,6 +243,34 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             let bytes = ArraySlice(Array(text.utf8))
             view.send(data: bytes)
             parent.onInputSent(text)
+
+            // When user submits a command (Enter key), schedule CWD checks to catch directory changes
+            if text.contains("\r") || text.contains("\n") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                    self?.refreshWorkingDirectory()
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                    self?.refreshWorkingDirectory()
+                }
+            }
+        }
+
+        func refreshWorkingDirectory(from source: LocalProcessTerminalView? = nil) {
+            let view = source ?? terminalView
+            let pid = view?.process?.shellPid ?? 0
+
+            // 1. Primary: query macOS kernel for actual child process CWD
+            if pid > 0, let kernelCwd = ProcessDirectoryLookup.currentDirectory(for: pid) {
+                if FileManager.default.fileExists(atPath: kernelCwd) {
+                    parent.session.updateDirectory(kernelCwd)
+                    return
+                }
+            }
+
+            // 2. Secondary: extract directory from session title (e.g. user@host:~/...)
+            if let extracted = ProcessDirectoryLookup.extractPath(from: parent.session.title) {
+                parent.session.updateDirectory(extracted)
+            }
         }
 
         // MARK: - LocalProcessTerminalViewDelegate
@@ -253,6 +282,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
                 if self.parent.session.title != title {
                     self.parent.session.title = title
                 }
+                self.refreshWorkingDirectory(from: source)
             }
         }
 

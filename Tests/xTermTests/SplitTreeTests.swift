@@ -171,4 +171,29 @@ final class TerminalAppModelTests: XCTestCase {
         XCTAssertTrue(tab.fullDisplayTitle.contains("@"))
         XCTAssertTrue(tab.fullDisplayTitle.contains("~/Documents/AI_CODE/XHub"))
     }
+
+    func testProcessDirectoryLookup() {
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let cwd = ProcessDirectoryLookup.currentDirectory(for: pid)
+        XCTAssertNotNil(cwd)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: cwd ?? ""))
+
+        let extracted = ProcessDirectoryLookup.extractPath(from: "user@host: /tmp")
+        XCTAssertEqual(extracted, "/tmp")
+
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let extractedHome = ProcessDirectoryLookup.extractPath(from: "haceng1005@liangdeMacBook-Pro: ~")
+        XCTAssertEqual(extractedHome, home)
+    }
+
+    func testDynamicPathUpdateFromSessionTitle() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let tab = TerminalTab(initialDirectory: home)
+        XCTAssertEqual(tab.tabText, "~ (-zsh)")
+
+        // When shell changes title after cd
+        tab.activeSession?.title = "haceng1005@liangdeMacBook-Pro: ~/Documents/AI_CODE/XHub"
+        XCTAssertEqual(tab.relativeDisplayPath, "../AI_CODE/XHub")
+        XCTAssertEqual(tab.tabText, "../AI_CODE/XHub (-zsh)")
+    }
 }
