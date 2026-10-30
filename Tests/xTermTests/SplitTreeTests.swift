@@ -153,4 +153,22 @@ final class TerminalAppModelTests: XCTestCase {
         XCTAssertEqual(model.tabs.count, 2)
         XCTAssertEqual(model.activeTabId, tab2.id)
     }
+
+    func testAbbreviatePath() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        XCTAssertEqual(TerminalTab.abbreviatePath(home), "~")
+        XCTAssertEqual(TerminalTab.abbreviatePath(home + "/Desktop"), "Desktop")
+        XCTAssertEqual(TerminalTab.abbreviatePath(home + "/Documents/AI_CODE/XHub"), "../AI_CODE/XHub")
+        XCTAssertEqual(TerminalTab.abbreviatePath(home + "/Documents/AI_CODE/XAcounts"), "../AI_CODE/XAcounts")
+    }
+
+    func testTabTextAndFullDisplayTitle() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let tab = TerminalTab(initialDirectory: home + "/Documents/AI_CODE/XHub")
+        XCTAssertEqual(tab.relativeDisplayPath, "../AI_CODE/XHub")
+        XCTAssertEqual(tab.processName, "-zsh")
+        XCTAssertEqual(tab.tabText, "../AI_CODE/XHub (-zsh)")
+        XCTAssertTrue(tab.fullDisplayTitle.contains("@"))
+        XCTAssertTrue(tab.fullDisplayTitle.contains("~/Documents/AI_CODE/XHub"))
+    }
 }

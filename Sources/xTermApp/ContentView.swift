@@ -21,7 +21,32 @@ struct VisualEffectBlur: NSViewRepresentable {
     }
 }
 
-/// Main application content view containing tab bar, split panes, search overlay, status bar, and sheets.
+/// Top title bar row sitting alongside native macOS window traffic lights.
+struct TitleBarHeaderView: View {
+    @Bindable var model: TerminalAppModel
+
+    var body: some View {
+        HStack(spacing: 8) {
+            // Space reserved for native window traffic lights (close, minimize, zoom)
+            Spacer()
+                .frame(width: 74)
+
+            // Current active tab full path / host title
+            Text(model.activeTab?.fullDisplayTitle ?? "xTerm")
+                .font(.system(size: 12, weight: .regular, design: .default))
+                .foregroundColor(Color(nsColor: .secondaryLabelColor))
+                .lineLimit(1)
+                .truncationMode(.middle)
+                .allowsHitTesting(false)
+
+            Spacer()
+        }
+        .frame(height: 28)
+        .background(TitleBarInteractionView())
+    }
+}
+
+/// Main application content view containing title bar, tab bar, split panes, search overlay, status bar, and sheets.
 struct ContentView: View {
     @Bindable var model: TerminalAppModel
 
@@ -34,7 +59,10 @@ struct ContentView: View {
             }
 
             VStack(spacing: 0) {
-                // Top Tab Bar Strip
+                // Top Title Bar Row (Window Header with traffic lights space + full path)
+                TitleBarHeaderView(model: model)
+
+                // Tab Bar Strip
                 TabBarView(model: model)
 
                 // Tab Content Area with Split Panes (all tabs preserved in background)
@@ -65,6 +93,7 @@ struct ContentView: View {
                 StatusBarView(model: model)
             }
         }
+        .ignoresSafeArea(.all, edges: .top)
         .onAppear {
             _ = WindowZoomManager.shared
         }

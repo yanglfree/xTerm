@@ -115,6 +115,18 @@ struct xTermApp: App {
 
                 Divider()
 
+                Button("Select Tab 1") { model.selectTab(at: 0) }.keyboardShortcut("1", modifiers: .command)
+                Button("Select Tab 2") { model.selectTab(at: 1) }.keyboardShortcut("2", modifiers: .command)
+                Button("Select Tab 3") { model.selectTab(at: 2) }.keyboardShortcut("3", modifiers: .command)
+                Button("Select Tab 4") { model.selectTab(at: 3) }.keyboardShortcut("4", modifiers: .command)
+                Button("Select Tab 5") { model.selectTab(at: 4) }.keyboardShortcut("5", modifiers: .command)
+                Button("Select Tab 6") { model.selectTab(at: 5) }.keyboardShortcut("6", modifiers: .command)
+                Button("Select Tab 7") { model.selectTab(at: 6) }.keyboardShortcut("7", modifiers: .command)
+                Button("Select Tab 8") { model.selectTab(at: 7) }.keyboardShortcut("8", modifiers: .command)
+                Button("Select Tab 9") { model.selectTab(at: 8) }.keyboardShortcut("9", modifiers: .command)
+
+                Divider()
+
                 Button("Navigate Pane Left") {
                     model.navigatePane(direction: .left)
                 }

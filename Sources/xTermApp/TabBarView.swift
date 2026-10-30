@@ -7,7 +7,7 @@ struct TabBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Scrollable Tab List (starts cleanly on the left without an awkward empty gap)
+            // Scrollable Tab List (starts cleanly on the left with compact padding)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 4) {
                     ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
@@ -108,10 +108,10 @@ struct TabBarView: View {
             }
             .padding(.trailing, 10)
         }
-        .frame(height: 38)
+        .frame(height: 36)
         .background(
             ZStack {
-                Color(NSColor.windowBackgroundColor).opacity(0.5)
+                Color(NSColor.windowBackgroundColor).opacity(0.35)
                 TitleBarInteractionView()
             }
         )
@@ -125,19 +125,14 @@ struct TabBarView: View {
     private func tabItemView(tab: TerminalTab, index: Int) -> some View {
         let isSelected = model.activeTabId == tab.id
         let paneCount = tab.allSessions.count
+        let shortcutNumber = index < 9 ? "⌘\(index + 1)" : ""
 
         return HStack(spacing: 6) {
-            // Tab icon or index hint
-            Image(systemName: "terminal.fill")
-                .font(.system(size: 10))
-                .foregroundColor(isSelected ? .accentColor : .secondary)
-
-            // Title
-            Text(tab.title)
-                .font(.system(size: 12, weight: isSelected ? .semibold : .regular))
-                .foregroundColor(isSelected ? .primary : .secondary)
+            // Relative path + process name (e.g. ../AI_CODE/XHub (-zsh))
+            Text(tab.tabText)
+                .font(.system(size: 11.5, weight: isSelected ? .medium : .regular, design: .default))
+                .foregroundColor(isSelected ? .primary : Color(nsColor: .secondaryLabelColor))
                 .lineLimit(1)
-                .frame(maxWidth: 160, alignment: .leading)
 
             // Multi-pane badge
             if paneCount > 1 {
@@ -150,21 +145,34 @@ struct TabBarView: View {
                     .clipShape(Capsule())
             }
 
+            // Keyboard shortcut hint (e.g. ⌘1, ⌘2)
+            if !shortcutNumber.isEmpty {
+                Text(shortcutNumber)
+                    .font(.system(size: 11, weight: .regular))
+                    .foregroundColor(isSelected ? Color.secondary : Color.secondary.opacity(0.7))
+            }
+
             // Close Tab button
             Button(action: {
                 model.closeTab(id: tab.id)
             }) {
                 Image(systemName: "xmark")
                     .font(.system(size: 8, weight: .bold))
-                    .foregroundColor(.secondary)
+                    .foregroundColor(isSelected ? .secondary : Color.secondary.opacity(0.5))
                     .padding(3)
             }
             .buttonStyle(.plain)
         }
         .padding(.horizontal, 10)
-        .padding(.vertical, 6)
-        .background(isSelected ? Color.gray.opacity(0.22) : Color.clear)
-        .clipShape(RoundedRectangle(cornerRadius: 6))
+        .padding(.vertical, 4)
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(isSelected ? Color.white.opacity(0.12) : Color.clear)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(isSelected ? Color.white.opacity(0.22) : Color.clear, lineWidth: 1)
+        )
         .contentShape(Rectangle())
         .onTapGesture {
             model.activeTabId = tab.id
