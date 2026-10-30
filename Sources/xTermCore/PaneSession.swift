@@ -38,7 +38,15 @@ public final class PaneSession: Identifiable {
         self.isRunning = true
         self.exitCode = nil
         self.customLabel = customLabel
-        self.gitBranch = PaneSession.detectGitBranch(at: currentDirectory)
+        self.gitBranch = nil
+
+        // Asynchronously detect git branch so initialization never blocks the main actor
+        Task.detached(priority: .utility) { [weak self] in
+            let branch = Self.detectGitBranch(at: currentDirectory)
+            await MainActor.run { [weak self] in
+                self?.gitBranch = branch
+            }
+        }
     }
 
     /// Sends text input to this pane's interactive shell.
@@ -56,7 +64,7 @@ public final class PaneSession: Identifiable {
         searchSink?(query, forward)
     }
 
-    /// Updates current directory and re-evaluates the git branch.
+    /// Updates current directory and asynchronously evaluates the git branch.
     public func updateDirectory(_ path: String) {
         var cleanPath = path
         if cleanPath.hasPrefix("file://") {
@@ -64,13 +72,22 @@ public final class PaneSession: Identifiable {
                 cleanPath = url.path
             }
         }
+        guard cleanPath != self.currentDirectory else { return }
         guard FileManager.default.fileExists(atPath: cleanPath) else { return }
         self.currentDirectory = cleanPath
-        self.gitBranch = Self.detectGitBranch(at: cleanPath)
+
+        Task.detached(priority: .utility) { [weak self] in
+            let branch = Self.detectGitBranch(at: cleanPath)
+            await MainActor.run { [weak self] in
+                if self?.gitBranch != branch {
+                    self?.gitBranch = branch
+                }
+            }
+        }
     }
 
     /// Detects current git branch if the directory is a git repository.
-    public static func detectGitBranch(at path: String) -> String? {
+    public nonisolated static func detectGitBranch(at path: String) -> String? {
         var dirURL = URL(fileURLWithPath: path)
         let fileManager = FileManager.default
         

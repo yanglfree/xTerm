@@ -45,7 +45,7 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
     }
 }
 
-/// SwiftUI wrapper for macOS LocalProcessTerminalView.
+/// SwiftUI wrapper for macOS LocalProcessTerminalView with differential updates to prevent redundant layout cycles.
 struct TerminalViewRepresentable: NSViewRepresentable {
     let session: PaneSession
     let theme: TerminalTheme
@@ -62,8 +62,8 @@ struct TerminalViewRepresentable: NSViewRepresentable {
         view.processDelegate = coordinator
         coordinator.terminalView = view
 
-        // Apply appearance
-        applyStyle(to: view)
+        // Apply appearance initially
+        coordinator.applyAppearance(on: view, theme: theme, preferences: preferences, force: true)
 
         // Handle drag and drop
         view.onFileDropped = { [weak coordinator] droppedText in
@@ -91,12 +91,23 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             }
         }
 
+        // Build complete environment inheriting user shell PATH and environment
+        var env = ProcessInfo.processInfo.environment
+        env["TERM"] = "xterm-256color"
+        env["COLORTERM"] = "truecolor"
+        env["TERM_PROGRAM"] = "xTerm"
+        env["TERM_PROGRAM_VERSION"] = "1.0.0"
+        if env["LANG"] == nil {
+            env["LANG"] = "en_US.UTF-8"
+        }
+        let envArray = env.map { "\($0.key)=\($0.value)" }
+
         // Start shell process
         let shell = preferences.defaultShell.isEmpty ? "/bin/zsh" : preferences.defaultShell
         view.startProcess(
             executable: shell,
             args: ["--login"],
-            environment: nil,
+            environment: envArray,
             currentDirectory: session.currentDirectory
         )
 
@@ -105,46 +116,70 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
     func updateNSView(_ nsView: XTermProcessTerminalView, context: Context) {
         context.coordinator.parent = self
-        applyStyle(to: nsView)
+        context.coordinator.applyAppearance(on: nsView, theme: theme, preferences: preferences, force: false)
     }
 
-    private func applyStyle(to view: XTermProcessTerminalView) {
-        // Colors
-        view.installColors(theme.swiftTermPalette())
-        view.nativeBackgroundColor = TerminalTheme.hexToNSColor(theme.backgroundHex, alpha: preferences.backgroundOpacity)
-        view.nativeForegroundColor = TerminalTheme.hexToNSColor(theme.foregroundHex)
-        view.caretColor = TerminalTheme.hexToNSColor(theme.cursorHex)
-
-        // Font
-        let baseFont: NSFont
-        if let customFont = NSFont(name: preferences.fontFamily, size: CGFloat(preferences.fontSize)) {
-            baseFont = customFont
-        } else {
-            baseFont = NSFont.monospacedSystemFont(ofSize: CGFloat(preferences.fontSize), weight: .regular)
-        }
-        view.font = baseFont
-
-        // Cursor style
-        let terminal = view.getTerminal()
-        switch preferences.cursorStyle {
-        case "underline":
-            terminal.setCursorStyle(preferences.cursorBlink ? .blinkUnderline : .steadyUnderline)
-        case "verticalBar":
-            terminal.setCursorStyle(preferences.cursorBlink ? .blinkBar : .steadyBar)
-        default:
-            terminal.setCursorStyle(preferences.cursorBlink ? .blinkBlock : .steadyBlock)
-        }
-    }
-
+    @MainActor
     final class Coordinator: NSObject, LocalProcessTerminalViewDelegate, @unchecked Sendable {
         var parent: TerminalViewRepresentable
         weak var terminalView: XTermProcessTerminalView?
+
+        // Cached properties to prevent redundant font and layout resets
+        private var appliedThemeId: String?
+        private var appliedFontFamily: String?
+        private var appliedFontSize: Double?
+        private var appliedOpacity: Double?
+        private var appliedCursorStyle: String?
+        private var appliedCursorBlink: Bool?
 
         init(_ parent: TerminalViewRepresentable) {
             self.parent = parent
         }
 
-        @MainActor
+        func applyAppearance(on view: XTermProcessTerminalView, theme: TerminalTheme, preferences: TerminalPreferences, force: Bool) {
+            // 1. Color palette
+            if force || appliedThemeId != theme.id {
+                view.installColors(theme.swiftTermPalette())
+                view.nativeForegroundColor = TerminalTheme.hexToNSColor(theme.foregroundHex)
+                view.caretColor = TerminalTheme.hexToNSColor(theme.cursorHex)
+                appliedThemeId = theme.id
+            }
+
+            // 2. Background opacity
+            if force || appliedOpacity != preferences.backgroundOpacity {
+                view.nativeBackgroundColor = TerminalTheme.hexToNSColor(theme.backgroundHex, alpha: preferences.backgroundOpacity)
+                appliedOpacity = preferences.backgroundOpacity
+            }
+
+            // 3. Font (ONLY set font when family or size actually changed, to avoid resetFont() & SIGWINCH cascade)
+            if force || appliedFontFamily != preferences.fontFamily || appliedFontSize != preferences.fontSize {
+                let baseFont: NSFont
+                if let customFont = NSFont(name: preferences.fontFamily, size: CGFloat(preferences.fontSize)) {
+                    baseFont = customFont
+                } else {
+                    baseFont = NSFont.monospacedSystemFont(ofSize: CGFloat(preferences.fontSize), weight: .regular)
+                }
+                view.font = baseFont
+                appliedFontFamily = preferences.fontFamily
+                appliedFontSize = preferences.fontSize
+            }
+
+            // 4. Cursor style
+            if force || appliedCursorStyle != preferences.cursorStyle || appliedCursorBlink != preferences.cursorBlink {
+                let terminal = view.getTerminal()
+                switch preferences.cursorStyle {
+                case "underline":
+                    terminal.setCursorStyle(preferences.cursorBlink ? .blinkUnderline : .steadyUnderline)
+                case "verticalBar":
+                    terminal.setCursorStyle(preferences.cursorBlink ? .blinkBar : .steadyBar)
+                default:
+                    terminal.setCursorStyle(preferences.cursorBlink ? .blinkBlock : .steadyBlock)
+                }
+                appliedCursorStyle = preferences.cursorStyle
+                appliedCursorBlink = preferences.cursorBlink
+            }
+        }
+
         func sendInputToProcess(_ text: String) {
             guard let view = terminalView else { return }
             let bytes = ArraySlice(Array(text.utf8))
@@ -158,7 +193,9 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
         nonisolated func setTerminalTitle(source: LocalProcessTerminalView, title: String) {
             Task { @MainActor in
-                self.parent.session.title = title
+                if self.parent.session.title != title {
+                    self.parent.session.title = title
+                }
             }
         }
 
