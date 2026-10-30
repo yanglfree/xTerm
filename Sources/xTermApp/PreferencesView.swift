@@ -8,14 +8,32 @@ struct PreferencesView: View {
 
     @State private var selectedTab: Int = 0
 
-    private let availableFonts = [
-        "Menlo",
-        "SF Mono",
-        "Monaco",
-        "Courier New",
-        "JetBrains Mono",
-        "Fira Code"
-    ]
+    private var availableFonts: [String] {
+        var baseList = [
+            "Menlo",
+            "SF Mono",
+            "Monaco",
+            "Courier New",
+            "JetBrains Mono",
+            "Fira Code"
+        ]
+        let availableFamilies = Set(NSFontManager.shared.availableFontFamilies)
+        let powerlineCandidates = [
+            "Meslo LG M for Powerline",
+            "Meslo LG S for Powerline",
+            "MesloLGS NF",
+            "Source Code Pro for Powerline",
+            "Fira Mono for Powerline",
+            "DejaVu Sans Mono for Powerline",
+            "Hack"
+        ]
+        for font in powerlineCandidates where availableFamilies.contains(font) {
+            if !baseList.contains(font) {
+                baseList.append(font)
+            }
+        }
+        return baseList
+    }
 
     var body: some View {
         VStack(spacing: 0) {

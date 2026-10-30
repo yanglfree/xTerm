@@ -162,6 +162,43 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             self.parent = parent
         }
 
+        /// Builds a font with an explicit cascade list including installed Powerline/Nerd Fonts for missing glyphs (e.g. \uE0A0 branch icon).
+        static func buildCascadedFont(family: String, size: CGFloat) -> NSFont {
+            let baseFont: NSFont
+            if let customFont = NSFont(name: family, size: size) {
+                baseFont = customFont
+            } else {
+                baseFont = NSFont.monospacedSystemFont(ofSize: size, weight: .regular)
+            }
+
+            let candidateFallbacks = [
+                "Meslo LG M for Powerline",
+                "Meslo LG S for Powerline",
+                "MesloLGS NF",
+                "MesloLGS-NF-Regular",
+                "Source Code Pro for Powerline",
+                "Fira Mono for Powerline",
+                "DejaVu Sans Mono for Powerline",
+                "Hack Nerd Font",
+                "JetBrainsMono Nerd Font",
+                "FiraCode Nerd Font",
+                "Hack"
+            ]
+
+            let available = Set(NSFontManager.shared.availableFontFamilies)
+            let fallbackDescriptors = candidateFallbacks
+                .filter { available.contains($0) && $0 != family }
+                .map { NSFontDescriptor(fontAttributes: [.name: $0]) }
+
+            guard !fallbackDescriptors.isEmpty else { return baseFont }
+
+            let cascadedDescriptor = baseFont.fontDescriptor.addingAttributes([
+                .cascadeList: fallbackDescriptors
+            ])
+
+            return NSFont(descriptor: cascadedDescriptor, size: size) ?? baseFont
+        }
+
         func applyAppearance(on view: XTermProcessTerminalView, theme: TerminalTheme, preferences: TerminalPreferences, force: Bool) {
             // 1. Color palette
             if force || appliedThemeId != theme.id {
@@ -179,13 +216,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
             // 3. Font (ONLY set font when family or size actually changed, to avoid resetFont() & SIGWINCH cascade)
             if force || appliedFontFamily != preferences.fontFamily || appliedFontSize != preferences.fontSize {
-                let baseFont: NSFont
-                if let customFont = NSFont(name: preferences.fontFamily, size: CGFloat(preferences.fontSize)) {
-                    baseFont = customFont
-                } else {
-                    baseFont = NSFont.monospacedSystemFont(ofSize: CGFloat(preferences.fontSize), weight: .regular)
-                }
-                view.font = baseFont
+                view.font = Coordinator.buildCascadedFont(family: preferences.fontFamily, size: CGFloat(preferences.fontSize))
                 appliedFontFamily = preferences.fontFamily
                 appliedFontSize = preferences.fontSize
             }
