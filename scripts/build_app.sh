@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 
+INSTALL=false
+for arg in "$@"; do
+    if [ "$arg" == "--install" ] || [ "$arg" == "-i" ]; then
+        INSTALL=true
+    fi
+done
+
 echo "==> Building xTerm in release mode..."
 swift build -c release
 
@@ -20,6 +27,12 @@ mkdir -p "${MACOS_DIR}" "${RESOURCES_DIR}"
 cp "${BUILD_DIR}/${APP_NAME}" "${MACOS_DIR}/${APP_NAME}"
 chmod +x "${MACOS_DIR}/${APP_NAME}"
 
+# Copy AppIcon if available
+if [ -f "Resources/AppIcon.icns" ]; then
+    echo "==> Copying AppIcon.icns into Resources..."
+    cp "Resources/AppIcon.icns" "${RESOURCES_DIR}/AppIcon.icns"
+fi
+
 # Generate Info.plist
 cat << 'EOF' > "${CONTENTS_DIR}/Info.plist"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -30,6 +43,10 @@ cat << 'EOF' > "${CONTENTS_DIR}/Info.plist"
     <string>en</string>
     <key>CFBundleExecutable</key>
     <string>xTerm</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <key>CFBundleIconName</key>
+    <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
     <string>com.youdroid.xterm</string>
     <key>CFBundleInfoDictionaryVersion</key>
@@ -63,3 +80,11 @@ codesign --force --deep --sign - "${APP_BUNDLE}"
 
 echo "==> Successfully created and signed ${APP_BUNDLE}"
 ls -lh "${MACOS_DIR}/${APP_NAME}"
+
+if [ "$INSTALL" = true ]; then
+    echo "==> Installing ${APP_NAME}.app to /Applications..."
+    rm -rf "/Applications/${APP_NAME}.app"
+    cp -R "${APP_BUNDLE}" /Applications/
+    touch "/Applications/${APP_NAME}.app"
+    echo "==> Successfully installed to /Applications/${APP_NAME}.app"
+fi
