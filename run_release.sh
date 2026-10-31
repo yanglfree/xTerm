@@ -483,13 +483,14 @@ run_mac() {
     log "🔨 正在构建 macOS 应用 ($CONFIGURATION) ..."
     (
       cd "$MAC_DIR"
-      ./scripts/build_app.sh
+      ./scripts/build_app.sh --install
     )
   else
     log "⏩ 跳过编译，使用现有产物..."
   fi
 
-  local app_bundle="$MAC_DIR/output/xTerm.app"
+  local app_bundle="/Applications/xTerm.app"
+  [[ -d "$app_bundle" ]] || app_bundle="$MAC_DIR/output/xTerm.app"
   [[ -d "$app_bundle" ]] || {
     err "未找到 macOS app 产物: $app_bundle"
     exit 1
@@ -497,6 +498,8 @@ run_mac() {
 
   if [[ "$LAUNCH_APP" -eq 1 ]]; then
     log "🚀 正在启动本地应用: $app_bundle ..."
+    pkill -x "xTerm" >/dev/null 2>&1 || true
+    sleep 0.5
     open "$app_bundle"
     log "✅ macOS 版 xTerm.app 已成功启动！"
   else

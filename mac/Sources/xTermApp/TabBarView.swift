@@ -29,12 +29,20 @@ struct TabBarView: View {
                         tabsHStack
                     }
                     .onChange(of: model.activeTabId) { _, newId in
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            proxy.scrollTo(newId, anchor: .center)
+                        DispatchQueue.main.async {
+                            withAnimation(.easeInOut(duration: 0.2)) {
+                                proxy.scrollTo(newId, anchor: .center)
+                            }
+                        }
+                    }
+                    .onAppear {
+                        DispatchQueue.main.async {
+                            proxy.scrollTo(model.activeTabId, anchor: .center)
                         }
                     }
                 }
             }
+            .id(model.tabs.count)
 
             // Header Action Buttons
             HStack(spacing: 6) {
