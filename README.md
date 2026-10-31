@@ -54,4 +54,28 @@ Architected exclusively for large-screen HarmonyOS devices: **Pad (Tablet)** and
 cd harmony
 hvigorw assembleHap
 ```
-The compiled HAP package is generated under `harmony/entry/build/default/outputs/default/entry-default-unsigned.hap`.
+The compiled HAP package is generated under `harmony/entry/build/default/outputs/default/entry-default-signed.hap`.
+
+---
+
+## 🚀 Quick Run & Release Script
+
+The root directory provides `run_release` (symlinked to `run_release.sh`), following the PinyinDic runner pattern to automatically detect connected devices, compile release packages, install, and launch:
+
+```bash
+# Auto-detect connected HarmonyOS tablet / 2-in-1 device, build HAP, install, and launch
+./run_release
+
+# Explicitly target HarmonyOS device
+./run_release ohos
+
+# Explicitly target local macOS desktop app
+./run_release mac
+
+# Specify device ID or build configuration
+./run_release -d <device-id>
+./run_release --debug
+
+# Dry run to inspect detected environment and commands
+./run_release --dry-run
+```
