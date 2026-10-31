@@ -1,10 +1,37 @@
 {
   "app": {
-    "signingConfigs": [],
+    "signingConfigs": [
+      {
+        "name": "dis",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/liang/all_dis.cer",
+          "keyAlias": "github",
+          "keyPassword": "00000018AE6AC52EE7627D968757CEF5C4D267F66D410E499B3BD1BFD3873AFDEC92B0CB165B0064",
+          "profile": "/Users/liang/xterm_disRelease.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/liang/all_dis.p12",
+          "storePassword": "0000001819DA31010D8EF57908588665646CDE47FD877FD0F9DE7CB3C882A3DF87F81FB99FEF8B4A"
+        }
+      },
+      {
+        "name": "debug",
+        "type": "HarmonyOS",
+        "material": {
+          "certpath": "/Users/liang/piano_debug.cer",
+          "keyAlias": "github",
+          "keyPassword": "000000187F8373D6A8A2FCAFF50E3B4C3C676D8A8A3893BC8D9974B19D43F50B79D3BC1F08307324",
+          "profile": "/Users/liang/xterm_debugDebug.p7b",
+          "signAlg": "SHA256withECDSA",
+          "storeFile": "/Users/liang/piano.p12",
+          "storePassword": "0000001800C0972B4AA26A910BBE61CF28496B7247D44826577728E6D0C3DCE8588937F5F53DD8BC"
+        }
+      }
+    ],
     "products": [
       {
         "name": "default",
-        "signingConfig": "default",
+        "signingConfig": "debug",
         "compatibleSdkVersion": "5.0.0(12)",
         "targetSdkVersion": "5.0.0(12)",
         "runtimeOS": "HarmonyOS"
