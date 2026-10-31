@@ -7,27 +7,34 @@ struct TabBarView: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // Scrollable Tab List (starts cleanly on the left with compact padding)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 4) {
-                    ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
-                        tabItemView(tab: tab, index: index)
-                    }
-                }
-                .padding(.leading, 8)
-                .padding(.trailing, 4)
-                .padding(.vertical, 4)
-            }
+            ViewThatFits(in: .horizontal) {
+                // Option 1: Unclipped tabs with trailing interactive title bar area
+                HStack(spacing: 0) {
+                    tabsHStack
+                        .fixedSize(horizontal: true, vertical: false)
 
-            // Interactive title bar region: double-click to zoom/fill, drag to move window
-            TitleBarInteractionView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture(count: 2) {
-                    if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow {
-                        WindowZoomManager.shared.toggleZoomToFill(window: window)
+                    TitleBarInteractionView()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .contentShape(Rectangle())
+                        .onTapGesture(count: 2) {
+                            if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow {
+                                WindowZoomManager.shared.toggleZoomToFill(window: window)
+                            }
+                        }
+                }
+
+                // Option 2: Scrollable tab list when tabs exceed available width
+                ScrollViewReader { proxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        tabsHStack
+                    }
+                    .onChange(of: model.activeTabId) { _, newId in
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            proxy.scrollTo(newId, anchor: .center)
+                        }
                     }
                 }
+            }
 
             // Header Action Buttons
             HStack(spacing: 6) {
@@ -122,6 +129,17 @@ struct TabBarView: View {
         )
     }
 
+    private var tabsHStack: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(model.tabs.enumerated()), id: \.element.id) { index, tab in
+                tabItemView(tab: tab, index: index)
+            }
+        }
+        .padding(.leading, 8)
+        .padding(.trailing, 10)
+        .padding(.vertical, 4)
+    }
+
     private func tabItemView(tab: TerminalTab, index: Int) -> some View {
         let isSelected = model.activeTabId == tab.id
         let paneCount = tab.allSessions.count
@@ -173,9 +191,10 @@ struct TabBarView: View {
             RoundedRectangle(cornerRadius: 12)
                 .stroke(isSelected ? Color.white.opacity(0.22) : Color.clear, lineWidth: 1)
         )
-        .contentShape(Rectangle())
+        .contentShape(RoundedRectangle(cornerRadius: 12))
         .onTapGesture {
             model.activeTabId = tab.id
         }
+        .id(tab.id)
     }
 }
