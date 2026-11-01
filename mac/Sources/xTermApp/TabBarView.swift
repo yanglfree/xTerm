@@ -15,12 +15,6 @@ struct TabBarView: View {
 
                     TitleBarInteractionView()
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .contentShape(Rectangle())
-                        .onTapGesture(count: 2) {
-                            if let window = NSApplication.shared.keyWindow ?? NSApplication.shared.mainWindow {
-                                WindowZoomManager.shared.toggleZoomToFill(window: window)
-                            }
-                        }
                 }
 
                 // Option 2: Scrollable tab list when tabs exceed available width
