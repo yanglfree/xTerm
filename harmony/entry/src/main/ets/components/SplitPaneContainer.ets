@@ -22,10 +22,17 @@ export struct SplitPaneContainer {
     isDark: true
   };
   @Prop fontSize: number = 14;
+  @Prop isBroadcast: boolean = false;
   @Prop sessionMap: Map<string, TerminalSession> = new Map<string, TerminalSession>();
   onExecute: (command: string) => void = () => {};
   onFocusSession: (sessionId: string) => void = () => {};
   onClosePane: () => void = () => {};
+  onSplitVertical: () => void = () => {};
+  onSplitHorizontal: () => void = () => {};
+  onNewTab: () => void = () => {};
+  onToggleBroadcast: () => void = () => {};
+  onToggleSearch: () => void = () => {};
+  onOpenSnippets: () => void = () => {};
 
   private getSession(sessionId?: string): TerminalSession | undefined {
     if (!sessionId) {
@@ -47,6 +54,7 @@ export struct SplitPaneContainer {
             theme: this.theme,
             fontSize: this.fontSize,
             canClose: true,
+            isBroadcast: this.isBroadcast,
             onExecute: (cmd: string) => {
               this.onExecute(cmd);
             },
@@ -57,6 +65,24 @@ export struct SplitPaneContainer {
             },
             onClose: () => {
               this.onClosePane();
+            },
+            onSplitVertical: () => {
+              this.onSplitVertical();
+            },
+            onSplitHorizontal: () => {
+              this.onSplitHorizontal();
+            },
+            onNewTab: () => {
+              this.onNewTab();
+            },
+            onToggleBroadcast: () => {
+              this.onToggleBroadcast();
+            },
+            onToggleSearch: () => {
+              this.onToggleSearch();
+            },
+            onOpenSnippets: () => {
+              this.onOpenSnippets();
             }
           })
         }
@@ -70,10 +96,17 @@ export struct SplitPaneContainer {
                   activeSessionId: this.activeSessionId,
                   theme: this.theme,
                   fontSize: this.fontSize,
+                  isBroadcast: this.isBroadcast,
                   sessionMap: this.sessionMap,
                   onExecute: this.onExecute,
                   onFocusSession: this.onFocusSession,
-                  onClosePane: this.onClosePane
+                  onClosePane: this.onClosePane,
+                  onSplitVertical: this.onSplitVertical,
+                  onSplitHorizontal: this.onSplitHorizontal,
+                  onNewTab: this.onNewTab,
+                  onToggleBroadcast: this.onToggleBroadcast,
+                  onToggleSearch: this.onToggleSearch,
+                  onOpenSnippets: this.onOpenSnippets
                 })
               }
               .layoutWeight(this.node.ratio)
@@ -93,10 +126,17 @@ export struct SplitPaneContainer {
                   activeSessionId: this.activeSessionId,
                   theme: this.theme,
                   fontSize: this.fontSize,
+                  isBroadcast: this.isBroadcast,
                   sessionMap: this.sessionMap,
                   onExecute: this.onExecute,
                   onFocusSession: this.onFocusSession,
-                  onClosePane: this.onClosePane
+                  onClosePane: this.onClosePane,
+                  onSplitVertical: this.onSplitVertical,
+                  onSplitHorizontal: this.onSplitHorizontal,
+                  onNewTab: this.onNewTab,
+                  onToggleBroadcast: this.onToggleBroadcast,
+                  onToggleSearch: this.onToggleSearch,
+                  onOpenSnippets: this.onOpenSnippets
                 })
               }
               .layoutWeight(1.0 - this.node.ratio)
@@ -115,10 +155,17 @@ export struct SplitPaneContainer {
                   activeSessionId: this.activeSessionId,
                   theme: this.theme,
                   fontSize: this.fontSize,
+                  isBroadcast: this.isBroadcast,
                   sessionMap: this.sessionMap,
                   onExecute: this.onExecute,
                   onFocusSession: this.onFocusSession,
-                  onClosePane: this.onClosePane
+                  onClosePane: this.onClosePane,
+                  onSplitVertical: this.onSplitVertical,
+                  onSplitHorizontal: this.onSplitHorizontal,
+                  onNewTab: this.onNewTab,
+                  onToggleBroadcast: this.onToggleBroadcast,
+                  onToggleSearch: this.onToggleSearch,
+                  onOpenSnippets: this.onOpenSnippets
                 })
               }
               .layoutWeight(this.node.ratio)
@@ -138,10 +185,17 @@ export struct SplitPaneContainer {
                   activeSessionId: this.activeSessionId,
                   theme: this.theme,
                   fontSize: this.fontSize,
+                  isBroadcast: this.isBroadcast,
                   sessionMap: this.sessionMap,
                   onExecute: this.onExecute,
                   onFocusSession: this.onFocusSession,
-                  onClosePane: this.onClosePane
+                  onClosePane: this.onClosePane,
+                  onSplitVertical: this.onSplitVertical,
+                  onSplitHorizontal: this.onSplitHorizontal,
+                  onNewTab: this.onNewTab,
+                  onToggleBroadcast: this.onToggleBroadcast,
+                  onToggleSearch: this.onToggleSearch,
+                  onOpenSnippets: this.onOpenSnippets
                 })
               }
               .layoutWeight(1.0 - this.node.ratio)

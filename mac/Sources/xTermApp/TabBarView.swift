@@ -197,6 +197,45 @@ struct TabBarView: View {
         .onTapGesture {
             model.activeTabId = tab.id
         }
+        .contextMenu {
+            Button("New Tab") {
+                model.createNewTab()
+            }
+            Button("Duplicate Tab") {
+                _ = model.duplicateTab(id: tab.id)
+            }
+            Divider()
+            Button("Split Pane Vertically") {
+                model.activeTabId = tab.id
+                _ = tab.splitActivePane(direction: .vertical)
+            }
+            Button("Split Pane Horizontally") {
+                model.activeTabId = tab.id
+                _ = tab.splitActivePane(direction: .horizontal)
+            }
+            Divider()
+            Button("Open Working Directory in Finder") {
+                TerminalPathOpener.openDirectoryInFinder(path: tab.currentWorkingPath)
+            }
+            Button("Copy Working Directory Path") {
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(tab.currentWorkingPath, forType: .string)
+            }
+            Divider()
+            Button("Close Tab") {
+                model.closeTab(id: tab.id)
+            }
+            if model.tabs.count > 1 {
+                Button("Close Other Tabs") {
+                    model.closeOtherTabs(keepingId: tab.id)
+                }
+            }
+            if index + 1 < model.tabs.count {
+                Button("Close Tabs to the Right") {
+                    model.closeTabsToTheRight(ofId: tab.id)
+                }
+            }
+        }
         .id(tab.id)
     }
 }

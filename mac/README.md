@@ -8,6 +8,8 @@ A modern, high-performance, self-developed native macOS terminal emulator built 
 
 - **Industrial VT100 / Xterm 24-bit TrueColor Emulation**:
   Full support for interactive curses applications (`vim`, `nano`, `htop`, `tmux`, `less`), ANSI escape sequences, mouse tracking, bracketed paste, and alternate screen buffers.
+- **iTerm-Style Right-Click Context Menu**:
+  Native context menu on both terminal panes and tabs: context-sensitive URL/file/folder actions (`Open`, `Reveal in Finder`, `Copy Path`, `cd to Folder`), selection tools (`Copy`, `Paste`, `Paste Selection`, `Search in Terminal`, `Search the Web`), split pane & tab management (`Split Pane Vertically`, `Split Pane Horizontally`, `Move Pane to New Tab`, `New Tab Here`, `Duplicate Tab`, `Close Other Tabs`, `Close Tabs to the Right`), and session controls (`Clear Buffer`, `Clear Scrollback`, `Reset Terminal`, `Restart Session`).
 - **Unlimited Binary Tree Split Panes**:
   Split any active pane horizontally or vertically (`Cmd+D` / `Cmd+Shift+D`) to arbitrary depths. Smooth draggable split dividers, automatic sibling promotion when closing panes, and keyboard-driven pane focus navigation (`Cmd+Option+ArrowKeys`).
 - **Simultaneous Broadcast Input**:

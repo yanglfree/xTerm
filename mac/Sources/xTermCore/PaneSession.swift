@@ -23,6 +23,15 @@ public final class PaneSession: Identifiable {
     /// Request sink to tell the terminal view to clear screen or scrollback
     public var clearSink: (@MainActor () -> Void)?
 
+    /// Request sink to discard scrollback history without clearing active screen
+    public var clearScrollbackSink: (@MainActor () -> Void)?
+
+    /// Request sink to reset terminal emulation state
+    public var resetSink: (@MainActor () -> Void)?
+
+    /// Request sink to restart the shell process inside this pane
+    public var restartSink: (@MainActor () -> Void)?
+
     /// Request sink to trigger find in buffer
     public var searchSink: (@MainActor (String, Bool) -> Void)?
 
@@ -57,6 +66,21 @@ public final class PaneSession: Identifiable {
     /// Clears the terminal screen and scrollback buffer.
     public func clearBuffer() {
         clearSink?()
+    }
+
+    /// Clears only the terminal scrollback buffer.
+    public func clearScrollback() {
+        clearScrollbackSink?()
+    }
+
+    /// Resets the terminal emulator state.
+    public func resetTerminal() {
+        resetSink?()
+    }
+
+    /// Restarts the interactive shell process in this pane.
+    public func restartSession() {
+        restartSink?()
     }
 
     /// Searches text in the terminal view buffer.

@@ -31,6 +31,40 @@ export struct TabBarView {
   onToggleBroadcast: () => void = () => {};
   onToggleSearch: () => void = () => {};
 
+  @Builder
+  TabContextMenu(tabId: string) {
+    Menu() {
+      MenuItem({ content: 'New Tab', labelInfo: '⌘T' })
+        .contentFontColor(this.theme.foreground)
+        .onClick(() => {
+          this.onNewTab();
+        })
+
+      MenuItem({ content: 'Split Vertically', labelInfo: '⌘D' })
+        .contentFontColor(this.theme.cyan)
+        .onClick(() => {
+          this.onSelectTab(tabId);
+          this.onSplitVertical();
+        })
+
+      MenuItem({ content: 'Split Horizontally', labelInfo: '⇧⌘D' })
+        .contentFontColor(this.theme.green)
+        .onClick(() => {
+          this.onSelectTab(tabId);
+          this.onSplitHorizontal();
+        })
+
+      if (this.tabIds.length > 1) {
+        MenuItem({ content: 'Close Tab', labelInfo: '⇧⌘W' })
+          .contentFontColor(this.theme.red)
+          .onClick(() => {
+            this.onCloseTab(tabId);
+          })
+      }
+    }
+    .backgroundColor(this.theme.black)
+  }
+
   build() {
     Row() {
       // Left side: Tabs list with horizontal scroll
@@ -61,6 +95,7 @@ export struct TabBarView {
               width: 1,
               color: this.activeTabId === tabId ? this.theme.accent : this.theme.black
             })
+            .bindContextMenu(this.TabContextMenu(tabId), ResponseType.RightClick)
             .onClick(() => {
               this.onSelectTab(tabId);
             })

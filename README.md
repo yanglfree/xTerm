@@ -18,6 +18,7 @@ xTerm/
 
 Built with Swift 6, SwiftUI, and AppKit for native Apple silicon performance:
 - **VT100 / Xterm 24-bit TrueColor Emulation**
+- **iTerm-Style Right-Click Context Menu**: Context-aware URL/path opening & Finder reveal, clipboard/selection actions (`Copy`, `Paste`, `Paste Selection`), terminal & web search on selection, split pane management (`Split Vertically`, `Split Horizontally`, `Move Pane to New Tab`), working directory shortcuts, and session buffer controls (`Clear Buffer`, `Clear Scrollback`, `Reset Terminal`, `Restart Session`).
 - **Unlimited Binary Tree Split Panes** (`Cmd+D`, `Cmd+Shift+D`)
 - **Simultaneous Broadcast Input** (`Cmd+Option+B`)
 - **In-Buffer Full Text Search** (`Cmd+F`)

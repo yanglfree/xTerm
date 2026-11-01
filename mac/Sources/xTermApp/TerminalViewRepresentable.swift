@@ -4,11 +4,21 @@ import AppKit
 import SwiftTerm
 import xTermCore
 
+/// Reference wrapper used to attach `TerminalContextMenuAction` to `NSMenuItem.representedObject`.
+private final class ContextMenuActionBox: NSObject {
+    let action: TerminalContextMenuAction
+
+    init(action: TerminalContextMenuAction) {
+        self.action = action
+    }
+}
+
 /// Custom subclass of LocalProcessTerminalView supporting file drag-and-drop, custom styling,
-/// and Command-hover link highlighting with pointing hand cursor and click-to-open.
+/// iTerm-style right-click context menu, and Command-hover link highlighting with pointing hand cursor and click-to-open.
 @MainActor
 final class XTermProcessTerminalView: LocalProcessTerminalView {
     var onFileDropped: ((String) -> Void)?
+    var contextMenuProvider: ((NSEvent) -> NSMenu?)?
     var currentWorkingDir: String?
 
     private var customTrackingArea: NSTrackingArea?
@@ -25,6 +35,25 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        if let customMenu = contextMenuProvider?(event) {
+            return customMenu
+        }
+        return super.menu(for: event)
+    }
+
+    override func paste(_ sender: Any) {
+        let pasteboard = NSPasteboard.general
+        if pasteboard.string(forType: .string) == nil,
+           let urls = pasteboard.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL],
+           !urls.isEmpty {
+            let escapedPaths = urls.map { TerminalPathOpener.shellEscapedPath($0.path) }.joined(separator: " ")
+            insertText(escapedPaths, replacementRange: NSRange(location: 0, length: 0))
+            return
+        }
+        super.paste(sender)
     }
 
     override func viewDidMoveToWindow() {
@@ -195,6 +224,8 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
 
 /// SwiftUI wrapper for macOS LocalProcessTerminalView with differential updates to prevent redundant layout cycles.
 struct TerminalViewRepresentable: NSViewRepresentable {
+    let model: TerminalAppModel
+    let tab: TerminalTab
     let session: PaneSession
     let isTabActive: Bool
     let isPaneActive: Bool
@@ -218,6 +249,12 @@ struct TerminalViewRepresentable: NSViewRepresentable {
 
         view.isHidden = !isTabActive
 
+        // Provide iTerm-style right-click context menu
+        view.contextMenuProvider = { [weak coordinator, weak view] event in
+            guard let coordinator = coordinator, let view = view else { return nil }
+            return coordinator.buildContextMenu(for: event, in: view)
+        }
+
         // Handle drag and drop
         view.onFileDropped = { [weak coordinator] droppedText in
             coordinator?.sendInputToProcess(droppedText)
@@ -228,9 +265,37 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             coordinator?.sendInputToProcess(input)
         }
 
-        // Connect session clear sink
-        session.clearSink = { [weak view] in
-            view?.send(data: ArraySlice(Array("\u{001B}[2J\u{001B}[H".utf8)))
+        // Connect session clear sink (clears scrollback and redraws active screen)
+        session.clearSink = { [weak coordinator, weak view] in
+            guard let view = view else { return }
+            view.clearScrollback()
+            if coordinator?.parent.session.isRunning == true {
+                view.send(data: ArraySlice([0x0C]))
+            } else {
+                view.feed(text: "\u{001B}[2J\u{001B}[3J\u{001B}[H")
+            }
+        }
+
+        // Connect session clear scrollback sink
+        session.clearScrollbackSink = { [weak view] in
+            view?.clearScrollback()
+        }
+
+        // Connect session reset sink
+        session.resetSink = { [weak coordinator, weak view] in
+            guard let view = view else { return }
+            view.getTerminal().resetToInitialState()
+            view.clearScrollback()
+            view.needsDisplay = true
+            if coordinator?.parent.session.isRunning == true {
+                view.send(data: ArraySlice([0x0C]))
+            }
+        }
+
+        // Connect session restart sink
+        session.restartSink = { [weak coordinator, weak view] in
+            guard let coordinator = coordinator, let view = view else { return }
+            coordinator.startOrRestartShellProcess(on: view, isRestart: true)
         }
 
         // Connect search sink
@@ -244,25 +309,8 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             }
         }
 
-        // Build complete environment inheriting user shell PATH and environment
-        var env = ProcessInfo.processInfo.environment
-        env["TERM"] = "xterm-256color"
-        env["COLORTERM"] = "truecolor"
-        env["TERM_PROGRAM"] = "xTerm"
-        env["TERM_PROGRAM_VERSION"] = "1.0.0"
-        if env["LANG"] == nil {
-            env["LANG"] = "en_US.UTF-8"
-        }
-        let envArray = env.map { "\($0.key)=\($0.value)" }
-
-        // Start shell process
-        let shell = preferences.defaultShell.isEmpty ? "/bin/zsh" : preferences.defaultShell
-        view.startProcess(
-            executable: shell,
-            args: ["--login"],
-            environment: envArray,
-            currentDirectory: session.currentDirectory
-        )
+        // Start initial shell process
+        coordinator.startOrRestartShellProcess(on: view, isRestart: false)
 
         if isTabActive && isPaneActive {
             DispatchQueue.main.async {
@@ -385,6 +433,220 @@ struct TerminalViewRepresentable: NSViewRepresentable {
                 }
                 appliedCursorStyle = preferences.cursorStyle
                 appliedCursorBlink = preferences.cursorBlink
+            }
+        }
+
+        func startOrRestartShellProcess(on view: XTermProcessTerminalView, isRestart: Bool) {
+            if isRestart {
+                view.terminate()
+                view.getTerminal().resetToInitialState()
+                view.clearScrollback()
+                view.needsDisplay = true
+            }
+
+            var env = ProcessInfo.processInfo.environment
+            env["TERM"] = "xterm-256color"
+            env["COLORTERM"] = "truecolor"
+            env["TERM_PROGRAM"] = "xTerm"
+            env["TERM_PROGRAM_VERSION"] = "1.0.0"
+            if env["LANG"] == nil {
+                env["LANG"] = "en_US.UTF-8"
+            }
+            let envArray = env.map { "\($0.key)=\($0.value)" }
+
+            let shell = parent.preferences.defaultShell.isEmpty ? "/bin/zsh" : parent.preferences.defaultShell
+            parent.session.isRunning = true
+            parent.session.exitCode = nil
+            view.startProcess(
+                executable: shell,
+                args: ["--login"],
+                environment: envArray,
+                currentDirectory: parent.session.currentDirectory
+            )
+        }
+
+        func buildContextMenu(for event: NSEvent, in view: XTermProcessTerminalView) -> NSMenu {
+            // Focus the pane that was right-clicked
+            if parent.model.activeTabId != parent.tab.id {
+                parent.model.activeTabId = parent.tab.id
+            }
+            if parent.tab.activePaneId != parent.session.id {
+                parent.tab.activePaneId = parent.session.id
+            }
+            if let window = view.window, window.firstResponder != view {
+                window.makeFirstResponder(view)
+            }
+
+            refreshWorkingDirectory(from: view)
+
+            let pointInWindow = event.locationInWindow
+            let pointInView = view.convert(pointInWindow, from: nil)
+            let selectedText = (view.selection?.active == true) ? view.selection.getSelectedText() : ""
+
+            var resolved = view.resolvedTarget(atPointInWindow: pointInWindow, pointInView: pointInView)
+            if resolved == nil, !selectedText.isEmpty {
+                resolved = TerminalPathOpener.resolve(
+                    link: selectedText,
+                    workingDirectory: parent.session.currentDirectory
+                )
+            }
+
+            let pasteboard = NSPasteboard.general
+            let hasClipboard = pasteboard.canReadItem(withDataConformingToTypes: [
+                NSPasteboard.PasteboardType.string.rawValue,
+                NSPasteboard.PasteboardType.fileURL.rawValue
+            ])
+
+            let state = TerminalContextMenuState(
+                selectedText: selectedText,
+                clipboardHasText: hasClipboard,
+                resolvedTarget: resolved,
+                currentWorkingDirectory: parent.session.currentDirectory,
+                hasMultiplePanes: parent.tab.allSessions.count > 1,
+                hasMultipleTabs: parent.model.tabs.count > 1,
+                isBroadcasting: parent.model.broadcastDispatcher.isBroadcasting,
+                isSessionRunning: parent.session.isRunning
+            )
+
+            let specs = TerminalContextMenuBuilder.buildItems(for: state)
+            let menu = NSMenu(title: "Terminal")
+            menu.autoenablesItems = false
+
+            for spec in specs {
+                if spec.isSeparator {
+                    menu.addItem(.separator())
+                    continue
+                }
+                guard let action = spec.action else { continue }
+                let item = NSMenuItem(
+                    title: spec.title,
+                    action: #selector(handleContextMenuAction(_:)),
+                    keyEquivalent: spec.keyEquivalent
+                )
+                item.target = self
+                item.isEnabled = spec.isEnabled
+                item.state = spec.isChecked ? .on : .off
+                item.keyEquivalentModifierMask = Self.nsModifierFlags(from: spec.keyModifiers)
+                item.representedObject = ContextMenuActionBox(action: action)
+                if let symbol = spec.systemImage {
+                    item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: spec.title)
+                }
+                menu.addItem(item)
+            }
+
+            return menu
+        }
+
+        private static func nsModifierFlags(from modifiers: TerminalContextMenuKeyModifiers) -> NSEvent.ModifierFlags {
+            var flags: NSEvent.ModifierFlags = []
+            if modifiers.contains(.command) { flags.insert(.command) }
+            if modifiers.contains(.shift)   { flags.insert(.shift) }
+            if modifiers.contains(.option)  { flags.insert(.option) }
+            if modifiers.contains(.control) { flags.insert(.control) }
+            return flags
+        }
+
+        @objc func handleContextMenuAction(_ sender: NSMenuItem) {
+            guard let box = sender.representedObject as? ContextMenuActionBox else { return }
+            executeContextMenuAction(box.action, sender: sender)
+        }
+
+        func executeContextMenuAction(_ action: TerminalContextMenuAction, sender: Any) {
+            switch action {
+            case .openResolvedTarget(let target):
+                TerminalPathOpener.open(target: target)
+
+            case .revealInFinder(let url):
+                TerminalPathOpener.revealInFinder(url: url)
+
+            case .copyTargetValue(let value):
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(value, forType: .string)
+
+            case .changeDirectoryToTarget(let dirPath):
+                let escaped = TerminalPathOpener.shellEscapedPath(dirPath)
+                sendInputToProcess("cd \(escaped)\n")
+
+            case .copy:
+                terminalView?.copy(sender)
+
+            case .paste:
+                terminalView?.paste(sender)
+
+            case .pasteSelection:
+                if let view = terminalView, view.selection?.active == true {
+                    let selected = view.selection.getSelectedText()
+                    if !selected.isEmpty {
+                        sendInputToProcess(selected)
+                    }
+                }
+
+            case .selectAll:
+                terminalView?.selectAll(sender)
+
+            case .clearSelection:
+                terminalView?.selection?.active = false
+                terminalView?.needsDisplay = true
+
+            case .searchInTerminal(let query):
+                parent.model.openSearch(withQuery: query)
+
+            case .searchWeb(let query):
+                if let url = TerminalPathOpener.searchWebURL(for: query) {
+                    NSWorkspace.shared.open(url)
+                }
+
+            case .splitVertically:
+                parent.model.activeTabId = parent.tab.id
+                _ = parent.tab.splitPane(id: parent.session.id, direction: .vertical)
+
+            case .splitHorizontally:
+                parent.model.activeTabId = parent.tab.id
+                _ = parent.tab.splitPane(id: parent.session.id, direction: .horizontal)
+
+            case .movePaneToNewTab:
+                _ = parent.model.movePaneToNewTab(sessionId: parent.session.id, fromTabId: parent.tab.id)
+
+            case .newTabHere:
+                refreshWorkingDirectory()
+                _ = parent.model.createNewTab(initialDirectory: parent.session.currentDirectory)
+
+            case .openWorkingDirectoryInFinder:
+                refreshWorkingDirectory()
+                TerminalPathOpener.openDirectoryInFinder(path: parent.session.currentDirectory)
+
+            case .copyWorkingDirectoryPath:
+                refreshWorkingDirectory()
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.setString(parent.session.currentDirectory, forType: .string)
+
+            case .findInBuffer:
+                let selected = (terminalView?.selection?.active == true) ? terminalView?.selection.getSelectedText() : nil
+                parent.model.openSearch(withQuery: selected)
+
+            case .openSnippetsLibrary:
+                parent.model.isSnippetSheetPresented = true
+
+            case .toggleBroadcastInput:
+                parent.model.broadcastDispatcher.toggle()
+
+            case .clearBuffer:
+                parent.session.clearBuffer()
+
+            case .clearScrollback:
+                parent.session.clearScrollback()
+
+            case .resetTerminal:
+                parent.session.resetTerminal()
+
+            case .restartSession:
+                parent.session.restartSession()
+
+            case .closePane:
+                parent.model.closePane(sessionId: parent.session.id, inTabId: parent.tab.id)
+
+            case .closeTab:
+                parent.model.closeTab(id: parent.tab.id)
             }
         }
 

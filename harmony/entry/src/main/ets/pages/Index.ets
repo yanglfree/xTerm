@@ -263,6 +263,7 @@ struct Index {
           activeSessionId: this.activeSessionId,
           theme: this.activeTheme,
           fontSize: this.preferences.fontSize,
+          isBroadcast: this.isBroadcast,
           sessionMap: this.viewModel.sessions,
           onExecute: (cmd: string) => {
             this.handleExecuteCommand(cmd);
@@ -272,6 +273,24 @@ struct Index {
           },
           onClosePane: () => {
             this.handleCloseActivePane();
+          },
+          onSplitVertical: () => {
+            this.handleSplit('vertical');
+          },
+          onSplitHorizontal: () => {
+            this.handleSplit('horizontal');
+          },
+          onNewTab: () => {
+            this.handleNewTab();
+          },
+          onToggleBroadcast: () => {
+            this.handleToggleBroadcast();
+          },
+          onToggleSearch: () => {
+            this.handleToggleSearch();
+          },
+          onOpenSnippets: () => {
+            this.selectedNav = 'Snippets';
           }
         })
       }

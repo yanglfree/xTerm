@@ -120,9 +120,16 @@ public final class TerminalTab: Identifiable {
     /// Splits the currently active pane in the specified direction and focuses the new pane.
     @discardableResult
     public func splitActivePane(direction: SplitDirection) -> PaneSession {
-        let currentDir = activeSession?.currentDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
+        return splitPane(id: activePaneId, direction: direction)
+    }
+
+    /// Splits a specific pane by ID in the specified direction and focuses the new pane.
+    @discardableResult
+    public func splitPane(id targetId: UUID, direction: SplitDirection) -> PaneSession {
+        let targetSession = rootPane.findSession(byId: targetId) ?? activeSession
+        let currentDir = targetSession?.currentDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
         let newSession = PaneSession(currentDirectory: currentDir)
-        rootPane = rootPane.splitPane(targetId: activePaneId, direction: direction, newSession: newSession)
+        rootPane = rootPane.splitPane(targetId: targetId, direction: direction, newSession: newSession)
         activePaneId = newSession.id
         return newSession
     }

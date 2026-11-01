@@ -78,6 +78,30 @@ public final class TerminalAppModel {
         activeTabId = tabs[prevIndex].id
     }
 
+    @discardableResult
+    public func duplicateTab(id: UUID) -> TerminalTab? {
+        guard let index = tabs.firstIndex(where: { $0.id == id }) else { return nil }
+        let sourceTab = tabs[index]
+        let newTab = TerminalTab(initialDirectory: sourceTab.currentWorkingPath)
+        tabs.insert(newTab, at: index + 1)
+        activeTabId = newTab.id
+        return newTab
+    }
+
+    public func closeOtherTabs(keepingId: UUID) {
+        guard let keptTab = tabs.first(where: { $0.id == keepingId }) else { return }
+        tabs = [keptTab]
+        activeTabId = keptTab.id
+    }
+
+    public func closeTabsToTheRight(ofId: UUID) {
+        guard let index = tabs.firstIndex(where: { $0.id == ofId }), index + 1 < tabs.count else { return }
+        tabs.removeSubrange((index + 1)..<tabs.count)
+        if !tabs.contains(where: { $0.id == activeTabId }) {
+            activeTabId = ofId
+        }
+    }
+
     // MARK: - Split Pane Management
 
     @discardableResult
@@ -88,10 +112,37 @@ public final class TerminalAppModel {
 
     public func closeActivePane() {
         guard let tab = activeTab else { return }
-        let currentPaneId = tab.activePaneId
-        let remaining = tab.closePane(id: currentPaneId)
+        closePane(sessionId: tab.activePaneId, inTabId: tab.id)
+    }
+
+    public func closePane(sessionId: UUID, inTabId: UUID) {
+        guard let tab = tabs.first(where: { $0.id == inTabId }) else { return }
+        let remaining = tab.closePane(id: sessionId)
         if !remaining {
             closeTab(id: tab.id)
+        }
+    }
+
+    @discardableResult
+    public func movePaneToNewTab(sessionId: UUID, fromTabId: UUID) -> TerminalTab? {
+        guard let sourceTab = tabs.first(where: { $0.id == fromTabId }),
+              sourceTab.allSessions.count > 1,
+              let session = sourceTab.rootPane.findSession(byId: sessionId) else {
+            return nil
+        }
+        let dir = session.currentDirectory
+        _ = sourceTab.closePane(id: sessionId)
+        return createNewTab(initialDirectory: dir)
+    }
+
+    public func openSearch(withQuery query: String? = nil) {
+        isSearching = true
+        if let query {
+            let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty {
+                searchQuery = trimmed
+                activeSession?.search(query: trimmed, forward: true)
+            }
         }
     }
 

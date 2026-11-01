@@ -1,4 +1,6 @@
+import { pasteboard } from '@kit.BasicServicesKit';
 import { LineKind, TerminalLine, ThemeConfig } from '../models/TerminalModels';
+import { Logger } from '../utils/Logger';
 import { PathResolver } from '../utils/PathResolver';
 
 @Component
@@ -26,12 +28,20 @@ export struct TerminalPaneView {
   };
   @Prop fontSize: number = 14;
   @Prop canClose: boolean = false;
+  @Prop isBroadcast: boolean = false;
   @State inputCommand: string = '';
   @State historyPointer: number = -1;
+  private static internalClipboard: string = '';
   private scroller: Scroller = new Scroller();
   onExecute: (command: string) => void = () => {};
   onPaneFocus: () => void = () => {};
   onClose: () => void = () => {};
+  onSplitVertical: () => void = () => {};
+  onSplitHorizontal: () => void = () => {};
+  onNewTab: () => void = () => {};
+  onToggleBroadcast: () => void = () => {};
+  onToggleSearch: () => void = () => {};
+  onOpenSnippets: () => void = () => {};
 
   aboutToAppear(): void {
     this.historyPointer = this.history.length;
@@ -91,6 +101,136 @@ export struct TerminalPaneView {
     this.scrollToBottom();
   }
 
+  private copyToClipboard(text: string): void {
+    if (!text) {
+      return;
+    }
+    TerminalPaneView.internalClipboard = text;
+    try {
+      const pasteData = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text);
+      const sysPasteboard = pasteboard.getSystemPasteboard();
+      sysPasteboard.setData(pasteData);
+    } catch (err) {
+      Logger.warn('Fallback to internal clipboard buffer.');
+    }
+  }
+
+  private copyBufferOutput(): void {
+    const joined: string = this.lines.map((l: TerminalLine) => l.text).join('\n');
+    this.copyToClipboard(joined);
+  }
+
+  private async pasteFromClipboard(): Promise<void> {
+    this.onPaneFocus();
+    try {
+      const sysPasteboard = pasteboard.getSystemPasteboard();
+      const data = await sysPasteboard.getData();
+      const primaryText: string = data.getPrimaryText();
+      if (primaryText && primaryText.length > 0) {
+        this.inputCommand += primaryText;
+        return;
+      }
+    } catch (err) {
+      // Fallback to internal clipboard if system pasteboard read is restricted
+    }
+    if (TerminalPaneView.internalClipboard.length > 0) {
+      this.inputCommand += TerminalPaneView.internalClipboard;
+    }
+  }
+
+  @Builder
+  PaneContextMenu() {
+    Menu() {
+      MenuItem({ content: 'Copy Buffer Output', labelInfo: '⌘C' })
+        .contentFontColor(this.theme.foreground)
+        .onClick(() => {
+          this.onPaneFocus();
+          this.copyBufferOutput();
+        })
+
+      MenuItem({ content: 'Paste into Input', labelInfo: '⌘V' })
+        .contentFontColor(this.theme.foreground)
+        .onClick(() => {
+          this.pasteFromClipboard();
+        })
+
+      MenuItem({ content: 'Copy Working Directory Path' })
+        .contentFontColor(this.theme.foreground)
+        .onClick(() => {
+          this.onPaneFocus();
+          this.copyToClipboard(this.cwd);
+        })
+
+      MenuItemGroup() {
+        MenuItem({ content: 'Split Pane Vertically', labelInfo: '⌘D' })
+          .contentFontColor(this.theme.cyan)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onSplitVertical();
+          })
+
+        MenuItem({ content: 'Split Pane Horizontally', labelInfo: '⇧⌘D' })
+          .contentFontColor(this.theme.green)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onSplitHorizontal();
+          })
+
+        MenuItem({ content: 'New Tab Here', labelInfo: '⌘T' })
+          .contentFontColor(this.theme.foreground)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onNewTab();
+          })
+      }
+
+      MenuItemGroup() {
+        MenuItem({ content: 'Find in Buffer...', labelInfo: '⌘F' })
+          .contentFontColor(this.theme.foreground)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onToggleSearch();
+          })
+
+        MenuItem({ content: 'Command Snippets...', labelInfo: '⇧⌘K' })
+          .contentFontColor(this.theme.foreground)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onOpenSnippets();
+          })
+
+        MenuItem({
+          content: this.isBroadcast ? '✓ Broadcast Input Active' : 'Broadcast Input to All Panes',
+          labelInfo: '⌥⌘B'
+        })
+          .contentFontColor(this.isBroadcast ? this.theme.yellow : this.theme.foreground)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onToggleBroadcast();
+          })
+      }
+
+      MenuItemGroup() {
+        MenuItem({ content: 'Clear Buffer', labelInfo: '⌘K' })
+          .contentFontColor(this.theme.foreground)
+          .onClick(() => {
+            this.onPaneFocus();
+            this.onExecute('clear');
+          })
+
+        if (this.canClose) {
+          MenuItem({ content: 'Close Pane', labelInfo: '⌘W' })
+            .contentFontColor(this.theme.red)
+            .onClick(() => {
+              this.onPaneFocus();
+              this.onClose();
+            })
+        }
+      }
+    }
+    .backgroundColor(this.theme.black)
+  }
+
   build() {
     Column() {
       // Top header of the pane if multiple panes exist
@@ -109,6 +249,14 @@ export struct TerminalPaneView {
         }
 
         Blank()
+
+        Button('⋯')
+          .fontSize(12)
+          .height(20)
+          .width(24)
+          .backgroundColor('transparent')
+          .fontColor(this.theme.foreground)
+          .bindMenu(this.PaneContextMenu)
 
         if (this.canClose) {
           Button('×')
@@ -210,6 +358,7 @@ export struct TerminalPaneView {
       width: 1.5,
       color: this.isActive ? this.theme.accent : this.theme.black
     })
+    .bindContextMenu(this.PaneContextMenu, ResponseType.RightClick)
     .onClick(() => {
       this.onPaneFocus();
     })

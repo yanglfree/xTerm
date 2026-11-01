@@ -4,7 +4,7 @@ import AppKit
 /// Utility to sanitize, resolve, and open URLs or local filesystem paths from terminal buffers.
 public struct TerminalPathOpener {
     /// Result of parsing a candidate link string.
-    public struct ResolvedTarget: Equatable {
+    public struct ResolvedTarget: Equatable, Sendable {
         public let url: URL
         public let isWebURL: Bool
         public let isDirectory: Bool
@@ -149,6 +149,38 @@ public struct TerminalPathOpener {
     @discardableResult
     public static func open(target: ResolvedTarget) -> Bool {
         NSWorkspace.shared.open(target.url)
+    }
+
+    /// Reveals the file or folder in Finder.
+    public static func revealInFinder(url: URL) {
+        NSWorkspace.shared.activateFileViewerSelecting([url])
+    }
+
+    /// Opens a directory path in Finder.
+    @discardableResult
+    public static func openDirectoryInFinder(path: String) -> Bool {
+        let expanded = NSString(string: path).expandingTildeInPath
+        return NSWorkspace.shared.selectFile(nil, inFileViewerRootedAtPath: expanded)
+    }
+
+    /// Builds a web search URL for the given query string.
+    public static func searchWebURL(for query: String) -> URL? {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return nil }
+        var components = URLComponents(string: "https://www.google.com/search")
+        components?.queryItems = [URLQueryItem(name: "q", value: trimmed)]
+        return components?.url
+    }
+
+    /// Escapes a filesystem path for safe interpolation into a POSIX shell command.
+    public static func shellEscapedPath(_ path: String) -> String {
+        guard !path.isEmpty else { return "''" }
+        let safeCharacters = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: "/._-~"))
+        if path.unicodeScalars.allSatisfy({ safeCharacters.contains($0) }) {
+            return path
+        }
+        let escaped = path.replacingOccurrences(of: "'", with: "'\\''")
+        return "'\(escaped)'"
     }
 
     /// Extracts a word/path token from a line of text at the specified column index.
