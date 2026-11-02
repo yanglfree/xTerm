@@ -120,20 +120,43 @@ resolve_hvigorw() {
 
 scan_devices() {
   local include_simulator="$1"
-  local hdc_bin
-  hdc_bin="$(resolve_hdc)"
+  local platform_filter="${2:-}"
+  local hdc_bin=""
+  if [[ -z "$platform_filter" || "$platform_filter" == "ohos" ]]; then
+    hdc_bin="$(resolve_hdc)"
+  fi
 
-  "$PYTHON_BIN" - "$include_simulator" "$hdc_bin" <<'PY'
+  "$PYTHON_BIN" - "$include_simulator" "$hdc_bin" "$platform_filter" "$MAC_DIR" <<'PY'
+import os
+import platform
 import subprocess
 import sys
 
 include_simulator = sys.argv[1] == "true"
 hdc_bin = sys.argv[2]
+platform_filter = sys.argv[3] if len(sys.argv) > 3 else ""
+mac_dir = sys.argv[4] if len(sys.argv) > 4 else ""
 
 candidates = []
 
-# 1. Scan HarmonyOS devices via hdc
-if hdc_bin:
+# 1. Scan local macOS Desktop when running on Darwin
+if (not platform_filter or platform_filter == "mac") and sys.platform == "darwin" and os.path.isdir(mac_dir):
+    mac_name = f"My Mac ({platform.machine()})"
+    try:
+        res = subprocess.run(["scutil", "--get", "ComputerName"], capture_output=True, text=True, timeout=2)
+        if res.returncode == 0 and res.stdout.strip():
+            mac_name = f"{res.stdout.strip()} ({platform.machine()})"
+    except Exception:
+        pass
+    candidates.append({
+        "platform": "mac",
+        "id": "macos",
+        "name": mac_name,
+        "detail": "Local macOS"
+    })
+
+# 2. Scan HarmonyOS devices via hdc
+if hdc_bin and (not platform_filter or platform_filter == "ohos"):
     found = False
     try:
         res = subprocess.run([hdc_bin, "list", "targets", "-v"], capture_output=True, text=True, timeout=5)
@@ -241,23 +264,23 @@ parse_args() {
 
 choose_device() {
   if [[ "$DEVICE_TYPE" == "mac" ]]; then
-    DEVICE_ID="localhost"
+    DEVICE_ID="macos"
     SELECTED_NAME="Local macOS Desktop"
-    SELECTED_DETAIL="macOS"
+    SELECTED_DETAIL="Local macOS"
     log "💻 已选择目标平台: macOS ($SELECTED_NAME)"
     return 0
   fi
 
-  log "🔍 正在扫描已连接的 HarmonyOS 设备..."
+  log "🔍 正在扫描可用设备 (macOS / HarmonyOS)..."
   local raw_candidates
-  raw_candidates="$(scan_devices "$SHOW_SIMULATOR")"
+  raw_candidates="$(scan_devices "$SHOW_SIMULATOR" "$DEVICE_TYPE")"
 
   # Filter by requested platform if specified
   local filtered_candidates=""
   if [[ -n "$DEVICE_TYPE" ]]; then
     while IFS=$'\t' read -r c_plat c_id c_name c_detail; do
       [[ -z "$c_plat" ]] && continue
-      if [[ "$DEVICE_TYPE" == "ohos" && "$c_plat" == "ohos" ]]; then
+      if [[ "$DEVICE_TYPE" == "$c_plat" ]]; then
         filtered_candidates="${filtered_candidates}${c_plat}"$'\t'"${c_id}"$'\t'"${c_name}"$'\t'"${c_detail}"$'\n'
       fi
     done <<< "$raw_candidates"
@@ -270,7 +293,7 @@ choose_device() {
     local matched=()
     while IFS=$'\t' read -r c_plat c_id c_name c_detail; do
       [[ -z "$c_plat" ]] && continue
-      if [[ "$c_id" == "$DEVICE_ID" || "$c_name" == *"$DEVICE_ID"* ]]; then
+      if [[ "$c_id" == "$DEVICE_ID" || "$c_name" == *"$DEVICE_ID"* || ("$c_plat" == "mac" && ("$DEVICE_ID" == "mac" || "$DEVICE_ID" == "macos" || "$DEVICE_ID" == "localhost" || "$DEVICE_ID" == "local")) ]]; then
         matched+=("${c_plat}"$'\t'"${c_id}"$'\t'"${c_name}"$'\t'"${c_detail}")
       fi
     done <<< "$filtered_candidates"
@@ -281,7 +304,11 @@ choose_device() {
       return 0
     else
       if [[ -z "$DEVICE_TYPE" ]]; then
-        DEVICE_TYPE="ohos"
+        if [[ "$DEVICE_ID" == "mac" || "$DEVICE_ID" == "macos" || "$DEVICE_ID" == "localhost" || "$DEVICE_ID" == "local" ]]; then
+          DEVICE_TYPE="mac"
+        else
+          DEVICE_TYPE="ohos"
+        fi
       fi
       log "📱 使用指定设备 ID: $DEVICE_ID (平台: $DEVICE_TYPE)"
       return 0
