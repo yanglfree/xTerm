@@ -35,6 +35,12 @@ public final class PaneSession: Identifiable {
     /// Request sink to trigger find in buffer
     public var searchSink: (@MainActor (String, Bool) -> Void)?
 
+    /// Request sink to terminate the shell process inside this pane and release its resources
+    public var terminateSink: (@MainActor () -> Void)?
+
+    /// Indicates whether this session has been permanently terminated
+    public private(set) var isTerminated: Bool = false
+
     public init(
         id: UUID = UUID(),
         title: String = "zsh",
@@ -86,6 +92,22 @@ public final class PaneSession: Identifiable {
     /// Searches text in the terminal view buffer.
     public func search(query: String, forward: Bool = true) {
         searchSink?(query, forward)
+    }
+
+    /// Permanently terminates the session, killing child processes and releasing buffers.
+    public func terminate() {
+        guard !isTerminated else { return }
+        isTerminated = true
+        isRunning = false
+        terminateSink?()
+        // Disconnect all sinks to break retain cycles and ensure clean deallocation
+        inputSink = nil
+        clearSink = nil
+        clearScrollbackSink = nil
+        resetSink = nil
+        restartSink = nil
+        searchSink = nil
+        terminateSink = nil
     }
 
     /// Updates current directory and asynchronously evaluates the git branch.

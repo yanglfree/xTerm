@@ -136,6 +136,9 @@ public final class TerminalTab: Identifiable {
 
     /// Closes the pane with the specified ID. Returns `false` if the entire tab has no remaining panes.
     public func closePane(id: UUID) -> Bool {
+        if let sessionToClose = rootPane.findSession(byId: id) {
+            sessionToClose.terminate()
+        }
         if let updated = rootPane.closePane(targetId: id) {
             rootPane = updated
             if activePaneId == id {
@@ -145,6 +148,13 @@ public final class TerminalTab: Identifiable {
         } else {
             // No panes left in this tab
             return false
+        }
+    }
+
+    /// Terminates all pane sessions in this tab and releases their processes and buffers.
+    public func terminateAllPanes() {
+        for session in allSessions {
+            session.terminate()
         }
     }
 

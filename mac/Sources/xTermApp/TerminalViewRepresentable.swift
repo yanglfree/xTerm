@@ -26,8 +26,18 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
     private var isHoveringLink = false
     private weak var lastProcessedMouseMoveEvent: NSEvent?
 
+    init(frame: NSRect, options: TerminalOptions) {
+        super.init(frame: frame, font: nil, options: options)
+        registerForDraggedTypes([.fileURL, .string])
+        linkHighlightMode = .hoverWithModifier
+        linkReporting = .implicit
+    }
+
     override init(frame: NSRect) {
-        super.init(frame: frame)
+        var defaultOptions = TerminalOptions.default
+        defaultOptions.scrollback = 10000
+        defaultOptions.kittyImageCacheLimitBytes = 32 * 1024 * 1024
+        super.init(frame: frame, font: nil, options: defaultOptions)
         registerForDraggedTypes([.fileURL, .string])
         linkHighlightMode = .hoverWithModifier
         linkReporting = .implicit
@@ -35,6 +45,20 @@ final class XTermProcessTerminalView: LocalProcessTerminalView {
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Releases tracking areas and unregisters the local event monitor to prevent global leaks.
+    func cleanup() {
+        if let monitor = localEventMonitor {
+            NSEvent.removeMonitor(monitor)
+            localEventMonitor = nil
+        }
+        if let existing = customTrackingArea {
+            removeTrackingArea(existing)
+            customTrackingArea = nil
+        }
+        onFileDropped = nil
+        contextMenuProvider = nil
     }
 
     override func menu(for event: NSEvent) -> NSMenu? {
@@ -238,7 +262,12 @@ struct TerminalViewRepresentable: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> XTermProcessTerminalView {
-        let view = XTermProcessTerminalView(frame: .zero)
+        var options = TerminalOptions.default
+        options.scrollback = max(500, preferences.scrollbackLines)
+        // Cap Kitty image cache to 32MB instead of SwiftTerm's default 320MB to prevent memory bloat
+        options.kittyImageCacheLimitBytes = 32 * 1024 * 1024
+
+        let view = XTermProcessTerminalView(frame: .zero, options: options)
         view.currentWorkingDir = session.currentDirectory
         let coordinator = context.coordinator
         view.processDelegate = coordinator
@@ -309,6 +338,17 @@ struct TerminalViewRepresentable: NSViewRepresentable {
             }
         }
 
+        // Connect session terminate sink: terminates child process and releases memory immediately
+        session.terminateSink = { [weak coordinator, weak view] in
+            guard let view = view else { return }
+            if view.process?.running == true {
+                view.terminate()
+            }
+            view.clearScrollback()
+            view.cleanup()
+            coordinator?.terminalView = nil
+        }
+
         // Start initial shell process
         coordinator.startOrRestartShellProcess(on: view, isRestart: false)
 
@@ -323,15 +363,22 @@ struct TerminalViewRepresentable: NSViewRepresentable {
         return view
     }
 
+    static func dismantleNSView(_ nsView: XTermProcessTerminalView, coordinator: Coordinator) {
+        coordinator.cleanup(view: nsView)
+    }
+
     func updateNSView(_ nsView: XTermProcessTerminalView, context: Context) {
         context.coordinator.parent = self
         context.coordinator.applyAppearance(on: nsView, theme: theme, preferences: preferences, force: false)
 
         nsView.currentWorkingDir = session.currentDirectory
-        nsView.isHidden = !isTabActive
-        if !nsView.isHidden {
-            nsView.needsDisplay = true
-            nsView.needsLayout = true
+        let wasHidden = nsView.isHidden
+        let shouldHide = !isTabActive
+        if wasHidden != shouldHide {
+            nsView.isHidden = shouldHide
+            if !shouldHide {
+                nsView.needsDisplay = true
+            }
         }
 
         if isTabActive && isPaneActive {
@@ -356,6 +403,7 @@ struct TerminalViewRepresentable: NSViewRepresentable {
         private var appliedOpacity: Double?
         private var appliedCursorStyle: String?
         private var appliedCursorBlink: Bool?
+        private var appliedScrollbackLines: Int?
 
         init(_ parent: TerminalViewRepresentable) {
             self.parent = parent
@@ -434,6 +482,22 @@ struct TerminalViewRepresentable: NSViewRepresentable {
                 appliedCursorStyle = preferences.cursorStyle
                 appliedCursorBlink = preferences.cursorBlink
             }
+
+            // 5. Scrollback limit update (applies to SwiftTerm normal buffer)
+            if force || appliedScrollbackLines != preferences.scrollbackLines {
+                view.changeScrollback(max(500, preferences.scrollbackLines))
+                appliedScrollbackLines = preferences.scrollbackLines
+            }
+        }
+
+        func cleanup(view: XTermProcessTerminalView) {
+            if parent.session.isRunning {
+                view.terminate()
+                parent.session.isRunning = false
+            }
+            view.clearScrollback()
+            view.cleanup()
+            terminalView = nil
         }
 
         func startOrRestartShellProcess(on view: XTermProcessTerminalView, isRestart: Bool) {

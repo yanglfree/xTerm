@@ -16,6 +16,8 @@ public final class TerminalAppModel {
     public var isSnippetSheetPresented: Bool = false
     public var isPreferencesPresented: Bool = false
 
+    private var memoryPressureSource: (any DispatchSourceMemoryPressure)?
+
     public var activeTab: TerminalTab? {
         tabs.first(where: { $0.id == activeTabId }) ?? tabs.first
     }
@@ -36,6 +38,27 @@ public final class TerminalAppModel {
         let initialTab = TerminalTab()
         self.tabs = [initialTab]
         self.activeTabId = initialTab.id
+
+        setupMemoryPressureMonitoring()
+    }
+
+    private func setupMemoryPressureMonitoring() {
+        let source = DispatchSource.makeMemoryPressureSource(eventMask: [.warning, .critical], queue: .main)
+        source.setEventHandler { [weak self] in
+            guard let self = self else { return }
+            self.purgeInactiveBuffers()
+        }
+        source.resume()
+        self.memoryPressureSource = source
+    }
+
+    /// Discards scrollback history in inactive background tabs to reclaim memory under system pressure.
+    public func purgeInactiveBuffers() {
+        for tab in tabs where tab.id != activeTabId {
+            for session in tab.allSessions {
+                session.clearScrollback()
+            }
+        }
     }
 
     // MARK: - Tab Management
@@ -51,7 +74,8 @@ public final class TerminalAppModel {
 
     public func closeTab(id: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == id }) else { return }
-        tabs.remove(at: index)
+        let tab = tabs.remove(at: index)
+        tab.terminateAllPanes()
         if tabs.isEmpty {
             let fallback = createNewTab()
             activeTabId = fallback.id
@@ -90,12 +114,19 @@ public final class TerminalAppModel {
 
     public func closeOtherTabs(keepingId: UUID) {
         guard let keptTab = tabs.first(where: { $0.id == keepingId }) else { return }
+        for tab in tabs where tab.id != keepingId {
+            tab.terminateAllPanes()
+        }
         tabs = [keptTab]
         activeTabId = keptTab.id
     }
 
     public func closeTabsToTheRight(ofId: UUID) {
         guard let index = tabs.firstIndex(where: { $0.id == ofId }), index + 1 < tabs.count else { return }
+        let removedTabs = Array(tabs[(index + 1)..<tabs.count])
+        for tab in removedTabs {
+            tab.terminateAllPanes()
+        }
         tabs.removeSubrange((index + 1)..<tabs.count)
         if !tabs.contains(where: { $0.id == activeTabId }) {
             activeTabId = ofId
