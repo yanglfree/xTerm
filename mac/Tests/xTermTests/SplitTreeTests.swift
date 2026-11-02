@@ -196,4 +196,16 @@ final class TerminalAppModelTests: XCTestCase {
         XCTAssertEqual(tab.relativeDisplayPath, "../AI_CODE/XHub")
         XCTAssertEqual(tab.tabText, "../AI_CODE/XHub (-zsh)")
     }
+
+    func testCreateNewTabDefaultsToHomeDirectory() {
+        let home = FileManager.default.homeDirectoryForCurrentUser.path
+        let model = TerminalAppModel()
+        model.activeSession?.currentDirectory = "/tmp"
+
+        let newTab = model.createNewTab()
+        XCTAssertEqual(newTab.activeSession?.currentDirectory, home)
+
+        let explicitTab = model.createNewTab(initialDirectory: "/var/tmp")
+        XCTAssertEqual(explicitTab.activeSession?.currentDirectory, "/var/tmp")
+    }
 }

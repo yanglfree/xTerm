@@ -42,7 +42,7 @@ public final class TerminalAppModel {
 
     @discardableResult
     public func createNewTab(initialDirectory: String? = nil) -> TerminalTab {
-        let dir = initialDirectory ?? activeSession?.currentDirectory
+        let dir = initialDirectory ?? FileManager.default.homeDirectoryForCurrentUser.path
         let tab = TerminalTab(initialDirectory: dir)
         tabs.append(tab)
         activeTabId = tab.id
