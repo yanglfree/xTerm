@@ -41,24 +41,15 @@ public final class WindowZoomManager {
             }
             let location = event.locationInWindow
             let windowHeight = window.frame.height
-            let windowWidth = window.frame.width
 
-            // Title bar region: top 64pt of the window (TitleBarHeaderView 28pt + TabBarView 36pt).
+            // Window header title bar region: top 28pt of the window (TitleBarHeaderView).
             // Window traffic lights reside at x <= 74.
-            // Right-side action buttons reside around the trailing 160pt.
-            let isTopBarY = location.y >= windowHeight - 64
-            let isSafeX = location.x > 74 && location.x < (windowWidth - 160)
+            // Double-clicking the title bar header triggers zoom-to-fill,
+            // while TabBar blank space double-clicks are handled by TabBar to create new tabs.
+            let isTitleBarHeaderY = location.y >= windowHeight - 28
+            let isSafeX = location.x > 74
 
-            if isTopBarY && isSafeX {
-                // If user clicks on an interactive control in TabBar (e.g. Tab item or button), don't hijack
-                if location.y < windowHeight - 28 {
-                    if let contentView = window.contentView,
-                       let hitView = contentView.hitTest(location),
-                       !(hitView is TitleBarInteractionNSView) {
-                        return event
-                    }
-                }
-
+            if isTitleBarHeaderY && isSafeX {
                 self.toggleZoomToFill(window: window)
                 return nil // Event handled, prevent duplicate default actions
             }

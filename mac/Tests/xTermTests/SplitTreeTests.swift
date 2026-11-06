@@ -142,6 +142,23 @@ final class TerminalAppModelTests: XCTestCase {
         XCTAssertEqual(model.activeTabId, tab1.id)
     }
 
+    func testConsecutiveTabCreationsFromTabBarBlankSpaceAction() {
+        let model = TerminalAppModel()
+        XCTAssertEqual(model.tabs.count, 1)
+        let initialId = model.activeTabId
+
+        // Simulating double clicks on the blank space to the right of the last tab
+        let secondTab = model.createNewTab()
+        XCTAssertEqual(model.tabs.count, 2)
+        XCTAssertEqual(model.activeTabId, secondTab.id)
+        XCTAssertNotEqual(model.activeTabId, initialId)
+
+        let thirdTab = model.createNewTab()
+        XCTAssertEqual(model.tabs.count, 3)
+        XCTAssertEqual(model.activeTabId, thirdTab.id)
+        XCTAssertEqual(model.tabs.last?.id, thirdTab.id)
+    }
+
     func testClosingActiveTabSelectsNeighbor() {
         let model = TerminalAppModel()
         _ = model.tabs[0]

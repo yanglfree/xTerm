@@ -1,26 +1,35 @@
 import SwiftUI
 import xTermCore
 
-/// Modern, sleek tab bar with tab item cards, close buttons, quick action icons, and double-click to zoom.
+/// Modern, sleek tab bar with tab item cards, close buttons, quick action icons, and double-click blank space to create a new tab.
 struct TabBarView: View {
     @Bindable var model: TerminalAppModel
 
     var body: some View {
         HStack(spacing: 0) {
             ViewThatFits(in: .horizontal) {
-                // Option 1: Unclipped tabs with trailing interactive title bar area
+                // Option 1: Unclipped tabs with trailing interactive blank tab area
                 HStack(spacing: 0) {
                     tabsHStack
                         .fixedSize(horizontal: true, vertical: false)
 
-                    TitleBarInteractionView()
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    TabBarBlankInteractionView(onDoubleClick: {
+                        model.createNewTab()
+                    })
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
 
                 // Option 2: Scrollable tab list when tabs exceed available width
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) {
-                        tabsHStack
+                        HStack(spacing: 0) {
+                            tabsHStack
+
+                            TabBarBlankInteractionView(onDoubleClick: {
+                                model.createNewTab()
+                            })
+                            .frame(width: 48, height: 36)
+                        }
                     }
                     .onChange(of: model.activeTabId) { _, newId in
                         DispatchQueue.main.async {
@@ -121,7 +130,9 @@ struct TabBarView: View {
         .background(
             ZStack {
                 Color(NSColor.windowBackgroundColor).opacity(0.35)
-                TitleBarInteractionView()
+                TabBarBlankInteractionView(onDoubleClick: {
+                    model.createNewTab()
+                })
             }
         )
         .overlay(
@@ -239,3 +250,49 @@ struct TabBarView: View {
         .id(tab.id)
     }
 }
+
+/// Native AppKit view for the blank space in TabBar:
+/// - Double-click: creates a new tab (matching modern browser behavior)
+/// - Single-click drag: initiates native window drag to move the window
+final class TabBarBlankInteractionNSView: NSView {
+    var onDoubleClick: (() -> Void)?
+
+    override init(frame frameRect: NSRect) {
+        super.init(frame: frameRect)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount >= 2 && event.clickCount % 2 == 0 {
+            DispatchQueue.main.async { [weak self] in
+                self?.onDoubleClick?()
+            }
+            return
+        }
+        // Single-click / drag: initiate native window moving
+        window?.performDrag(with: event)
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        window?.performDrag(with: event)
+    }
+}
+
+/// SwiftUI Representable embedding TabBarBlankInteractionNSView in the TabBar UI hierarchy.
+struct TabBarBlankInteractionView: NSViewRepresentable {
+    var onDoubleClick: () -> Void
+
+    func makeNSView(context: Context) -> TabBarBlankInteractionNSView {
+        let view = TabBarBlankInteractionNSView(frame: .zero)
+        view.onDoubleClick = onDoubleClick
+        return view
+    }
+
+    func updateNSView(_ nsView: TabBarBlankInteractionNSView, context: Context) {
+        nsView.onDoubleClick = onDoubleClick
+    }
+}
+
