@@ -67,6 +67,8 @@ cat << 'EOF' > "${CONTENTS_DIR}/Info.plist"
     <string>public.app-category.developer-tools</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>xTerm and terminal tools spawned inside it (such as ssh, hdc, and curl) require local network access to connect to LAN devices.</string>
     <key>NSPrincipalClass</key>
     <string>NSApplication</string>
     <key>NSSupportsAutomaticGraphicsSwitching</key>
@@ -75,8 +77,20 @@ cat << 'EOF' > "${CONTENTS_DIR}/Info.plist"
 </plist>
 EOF
 
-# Ad-hoc sign bundle
-codesign --force --deep --sign - "${APP_BUNDLE}"
+# Prefer a stable Apple signing identity so macOS Local Network TCC/NECP permissions
+# persist across rebuilds instead of breaking on every ad-hoc cdhash change.
+SIGN_IDENTITY="${CODESIGN_IDENTITY:-}"
+if [ -z "${SIGN_IDENTITY}" ]; then
+    SIGN_IDENTITY="$(security find-identity -v -p codesigning 2>/dev/null | sed -nE 's/.*"((Apple Development|Developer ID Application): [^"]+)".*/\1/p' | head -n 1 || true)"
+fi
+
+if [ -n "${SIGN_IDENTITY}" ]; then
+    echo "==> Signing ${APP_BUNDLE} with identity: ${SIGN_IDENTITY}"
+    codesign --force --deep --sign "${SIGN_IDENTITY}" "${APP_BUNDLE}"
+else
+    echo "==> Warning: no Apple signing identity found; falling back to ad-hoc signature (macOS Local Network permission may reset after rebuilds)." >&2
+    codesign --force --deep --sign - "${APP_BUNDLE}"
+fi
 
 echo "==> Successfully created and signed ${APP_BUNDLE}"
 ls -lh "${MACOS_DIR}/${APP_NAME}"
@@ -87,4 +101,7 @@ if [ "$INSTALL" = true ]; then
     cp -R "${APP_BUNDLE}" /Applications/
     touch "/Applications/${APP_NAME}.app"
     echo "==> Successfully installed to /Applications/${APP_NAME}.app"
+    if pgrep -x "${APP_NAME}" >/dev/null 2>&1; then
+        echo "==> Note: ${APP_NAME} is currently running; quit and reopen it so macOS applies the updated signature and permissions."
+    fi
 fi
